@@ -41,7 +41,7 @@ export async function carregarPerfil(uid) {
   return { ...PERFIL_PADRAO };
 }
 
-export const ouvirPerfil = (uid, cb) => onSnapshot(refUsuario(uid), (s) => cb({ ...PERFIL_PADRAO, ...s.data() }));
+export const ouvirPerfil = (uid, cb) => onSnapshot(refUsuario(uid), (s) => s.exists() && cb({ ...PERFIL_PADRAO, ...s.data() }));
 export const salvarAjustes = (uid, campos) => semEsperar(updateDoc(refUsuario(uid), campos));
 
 export const adicionarFavorito = (uid, lugar) => semEsperar(updateDoc(refUsuario(uid), { favoritos: arrayUnion(lugar) }));
@@ -71,7 +71,16 @@ export async function viagensDoMes(uid, am) {
 }
 
 export async function ultimasViagens(uid, n = 5) {
-  const q = query(colViagens(uid), orderBy('data', 'desc'), orderBy('kmFim', 'desc'), limit(n));
+  // Ordena só por data no servidor (dispensa índice composto) e desempata pelo km no app.
+  const q = query(colViagens(uid), orderBy('data', 'desc'), limit(n * 3));
+  return (await getDocs(q)).docs
+    .map((d) => ({ id: d.id, ...d.data() }))
+    .sort((a, b) => (a.data === b.data ? (b.kmFim || 0) - (a.kmFim || 0) : a.data < b.data ? 1 : -1))
+    .slice(0, n);
+}
+
+export async function viagensEntre(uid, ini, fim) {
+  const q = query(colViagens(uid), where('data', '>=', ini), where('data', '<=', fim), orderBy('data'));
   return (await getDocs(q)).docs.map((d) => ({ id: d.id, ...d.data() }));
 }
 
@@ -119,17 +128,3 @@ export async function ultimoRegistro(uid) {
   };
 }
 
-// ---------- Assinatura ----------
-
-/**
- * Espelho no app da regra do Firestore (o bloqueio de verdade está em firestore.rules).
- * Depois de pagoAte, 5 dias de folga; depois disso não registra viagens novas.
- */
-export function situacaoAssinatura(perfil, agora = new Date()) {
-  const pagoAte = perfil.pagoAte?.toDate?.() ?? null;
-  if (!pagoAte) return { ativa: false, motivo: 'sem-pagamento' };
-  const limite = new Date(pagoAte.getTime() + 6 * 86400000); // fim do 5º dia após o vencimento
-  if (agora < pagoAte) return { ativa: true, emFolga: false, pagoAte };
-  if (agora < limite) return { ativa: true, emFolga: true, pagoAte, limite };
-  return { ativa: false, motivo: 'vencida', pagoAte };
-}

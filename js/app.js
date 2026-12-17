@@ -1,7 +1,19 @@
 // Ponto de entrada do Rodei.
 import { configurado } from './firebase/config.js';
+import api, { usarBackend } from './data/api.js';
+import * as router from './router.js';
+import login from './screens/login.js';
+import inicio from './screens/inicio.js';
+import novaViagem from './screens/nova-viagem.js';
+import chegada from './screens/chegada.js';
+import viagemOutroDia from './screens/viagem-outro-dia.js';
+import abastecimento from './screens/abastecimento.js';
+import relatorio from './screens/relatorio.js';
+import ajustes from './screens/ajustes.js';
 
 const view = document.getElementById('view');
+const tabbar = document.getElementById('tabbar');
+const CHAVE_MODO = 'rodei-modo';
 
 // Service worker (cache do app + notificações)
 if ('serviceWorker' in navigator) {
@@ -15,57 +27,57 @@ window.addEventListener('online', atualizarOnline);
 window.addEventListener('offline', atualizarOnline);
 atualizarOnline();
 
+Object.entries({
+  inicio, viagem: novaViagem, chegada, 'outro-dia': viagemOutroDia, abastecimento, relatorio, ajustes,
+}).forEach(([nome, tela]) => router.definirRota(nome, tela));
+
+let roteadorIniciado = false;
+async function entrarNoApp(uid, sair) {
+  await api.carregarPerfil(uid);
+  api.enviarPendentes();
+  router.definirContexto({ uid, sair });
+  tabbar.hidden = false;
+  if (!roteadorIniciado) { roteadorIniciado = true; router.iniciarRoteador(); } else router.renderizar();
+}
+
+function mostrarLogin(acoes) {
+  tabbar.hidden = true;
+  view.replaceChildren();
+  login(view, acoes);
+}
+
+async function abrirDemo() {
+  localStorage.setItem(CHAVE_MODO, 'demo');
+  usarBackend(await import('./data/demo.js'));
+  await entrarNoApp('demo', () => { localStorage.removeItem(CHAVE_MODO); location.hash = ''; location.reload(); });
+}
+
 async function iniciar() {
+  if (localStorage.getItem(CHAVE_MODO) === 'demo') { await abrirDemo(); return; }
+
   if (!configurado) {
-    view.innerHTML = `<div class="card"><h2>Falta configurar o Firebase</h2>
-      <p>Preencha <code>js/firebase/config.js</code> seguindo <code>docs/configuracao-firebase.md</code>.</p></div>`;
+    mostrarLogin({ entrar: async () => { throw new Error(); }, recuperarSenha: async () => {}, abrirDemo });
     return;
   }
 
-  // Imports dinâmicos: só carregam o Firebase depois de confirmar a configuração.
-  const { aoMudarUsuario } = await import('./firebase/auth.js');
-  const { carregarPerfil, ouvirPerfil } = await import('./data/db.js');
-  const { enviarPendentes } = await import('./data/fotos.js');
-  const router = await import('./router.js');
-  const telas = {
-    login: (await import('./screens/login.js')).default,
-    inicio: (await import('./screens/inicio.js')).default,
-    viagem: (await import('./screens/nova-viagem.js')).default,
-    chegada: (await import('./screens/chegada.js')).default,
-    'outro-dia': (await import('./screens/viagem-outro-dia.js')).default,
-    abastecimento: (await import('./screens/abastecimento.js')).default,
-    relatorio: (await import('./screens/relatorio.js')).default,
-    ajustes: (await import('./screens/ajustes.js')).default,
-  };
-
-  let pararPerfil = null;
-  let roteadorIniciado = false;
-
-  aoMudarUsuario(async (usuario) => {
-    const tabbar = document.getElementById('tabbar');
-    pararPerfil?.();
-
-    if (!usuario) {
-      tabbar.hidden = true;
-      view.replaceChildren();
-      telas.login(view);
-      return;
-    }
-
-    const perfil = await carregarPerfil(usuario.uid);
-    router.definirContexto({ uid: usuario.uid, perfil });
-    pararPerfil = ouvirPerfil(usuario.uid, (p) => router.definirContexto({ perfil: p }));
-    enviarPendentes();
-
-    tabbar.hidden = false;
-    if (!roteadorIniciado) {
-      Object.entries(telas).forEach(([nome, tela]) => nome !== 'login' && router.definirRota(nome, tela));
-      roteadorIniciado = true;
-      router.iniciarRoteador();
-    } else {
-      router.renderizar();
-    }
-  });
+  try {
+    const auth = await import('./firebase/auth.js');
+    usarBackend(await import('./data/firebase-backend.js'));
+    const acoes = { entrar: auth.entrar, recuperarSenha: auth.recuperarSenha, abrirDemo };
+    auth.aoMudarUsuario(async (usuario) => {
+      if (!usuario) { mostrarLogin(acoes); return; }
+      try { await entrarNoApp(usuario.uid, async () => { await auth.sair(); location.hash = ''; }); }
+      catch (e) {
+        console.error(e);
+        view.innerHTML = `<div class="card"><h2>Não foi possível abrir seus dados</h2><p class="erro">${e.message}</p>
+          <button class="btn" onclick="location.reload()">Tentar de novo</button></div>`;
+      }
+    });
+  } catch (e) {
+    // Sem internet no primeiro acesso (Firebase não carregou): oferece a demonstração.
+    console.error(e);
+    mostrarLogin({ entrar: async () => { throw Object.assign(new Error(), { code: 'auth/network-request-failed' }); }, recuperarSenha: async () => { throw new Error(); }, abrirDemo });
+  }
 }
 
 iniciar();

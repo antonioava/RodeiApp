@@ -1,15 +1,21 @@
-// Botões de lugares favoritos + estrela para favoritar o destino digitado.
-// API prevista: criarFavoritos({ favoritos: string[], aoEscolher(lugar), aoAlternar(lugar) }) → HTMLElement
-export function criarFavoritos({ favoritos = [], aoEscolher } = {}) {
-  const el = document.createElement('div');
-  el.className = 'chips';
-  favoritos.forEach((lugar) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'chip';
-    b.textContent = lugar;
-    b.addEventListener('click', () => aoEscolher?.(lugar));
-    el.append(b);
+// Botões de lugares favoritos. Ao tocar, preenche o campo indicado.
+import { esc } from '../lib/ui.js';
+
+export function htmlFavoritos(favoritos = []) {
+  if (!favoritos.length) return '';
+  return `<div class="chips">${favoritos.map((f) => `<button type="button" class="chip" data-fav="${esc(f)}">${esc(f)}</button>`).join('')}</div>`;
+}
+
+/** Liga a estrela (favoritar) ao campo de texto. */
+export function ligarEstrela(input, botao, { favoritos, alternar }) {
+  const atualizar = () => botao.classList.toggle('ativa', favoritos().includes(input.value.trim()));
+  input.addEventListener('input', atualizar);
+  botao.addEventListener('click', () => {
+    const v = input.value.trim();
+    if (!v) { input.focus(); return; }
+    alternar(v);
+    atualizar();
   });
-  return el;
+  atualizar();
+  return atualizar;
 }

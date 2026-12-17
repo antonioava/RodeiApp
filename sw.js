@@ -1,40 +1,49 @@
 // Service worker do app: cache do "app shell" para abrir sem internet.
 // Os dados offline ficam a cargo do cache persistente do Firestore (ver js/firebase/init.js).
 // Ao mudar arquivos do app, aumente a VERSAO para forçar a atualização no iPhone.
-const VERSAO = 'rodei-v0.1.0';
+const VERSAO = 'rodei-v0.2.0';
 
 const SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './css/tokens.css',
   './css/base.css',
   './css/components.css',
+  './css/tokens.css',
   './js/app.js',
-  './js/router.js',
+  './js/components/calendario.js',
+  './js/components/favoritos.js',
+  './js/data/api.js',
+  './js/data/db.js',
+  './js/data/demo.js',
+  './js/data/firebase-backend.js',
+  './js/data/fotos.js',
+  './js/firebase/auth.js',
   './js/firebase/config.js',
   './js/firebase/init.js',
-  './js/firebase/auth.js',
-  './js/data/db.js',
-  './js/data/fotos.js',
+  './js/lib/assinatura.js',
   './js/lib/calc.js',
   './js/lib/datas.js',
   './js/lib/formato.js',
   './js/lib/imagem.js',
-  './js/components/calendario.js',
-  './js/components/favoritos.js',
-  './js/screens/esqueleto.js',
-  './js/screens/login.js',
-  './js/screens/inicio.js',
-  './js/screens/nova-viagem.js',
-  './js/screens/chegada.js',
-  './js/screens/viagem-outro-dia.js',
-  './js/screens/abastecimento.js',
-  './js/screens/relatorio.js',
-  './js/screens/ajustes.js',
+  './js/lib/ui.js',
+  './js/notifications/push.js',
+  './js/reports/dados.js',
   './js/reports/pdf.js',
   './js/reports/planilha.js',
-  './js/notifications/push.js',
+  './js/router.js',
+  './js/screens/abastecimento.js',
+  './js/screens/ajustes.js',
+  './js/screens/chegada.js',
+  './js/screens/inicio.js',
+  './js/screens/login.js',
+  './js/screens/nova-viagem.js',
+  './js/screens/relatorio.js',
+  './js/screens/viagem-comum.js',
+  './js/screens/viagem-outro-dia.js',
+  './vendor/jspdf.plugin.autotable.min.js',
+  './vendor/jspdf.umd.min.js',
+  './vendor/xlsx.full.min.js',
   './assets/icons/icon-192.png',
   './assets/icons/apple-touch-icon.png',
 ];
@@ -53,13 +62,32 @@ self.addEventListener('activate', (e) => {
   self.clients.claim();
 });
 
-// Arquivos do próprio app: cache primeiro. Firebase/Google: sempre rede (o SDK cuida do offline).
+// Arquivos do próprio app: rede primeiro (sempre a versão mais nova), cache se estiver offline.
+// SDK do Firebase e fontes (versões fixas): cache primeiro, para o app abrir sem internet.
+const EXTERNOS_CACHEAVEIS = ['https://www.gstatic.com/firebasejs/', 'https://fonts.googleapis.com/', 'https://fonts.gstatic.com/'];
+
 self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
-  e.respondWith(
-    caches.match(e.request).then((r) => r || fetch(e.request))
-  );
+
+  if (url.origin === self.location.origin) {
+    e.respondWith(
+      fetch(e.request)
+        .then((r) => { if (r.ok) { const c = r.clone(); caches.open(VERSAO).then((cache) => cache.put(e.request, c)); } return r; })
+        .catch(() => caches.match(e.request, { ignoreSearch: true }).then((r) => r || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  if (EXTERNOS_CACHEAVEIS.some((p) => e.request.url.startsWith(p))) {
+    e.respondWith(
+      caches.match(e.request).then((r) => r || fetch(e.request).then((resp) => {
+        const c = resp.clone();
+        caches.open(VERSAO).then((cache) => cache.put(e.request, c));
+        return resp;
+      }))
+    );
+  }
 });
 
 // Lembretes (FCM). A Cloud Function envia mensagens "data-only" com titulo/corpo/link;

@@ -1,13 +1,4 @@
 {
-  "indexes": [
-    {
-      "collectionGroup": "viagens",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "data", "order": "DESCENDING" },
-        { "fieldPath": "kmFim", "order": "DESCENDING" }
-      ]
-    }
-  ],
+  "indexes": [],
   "fieldOverrides": []
 }

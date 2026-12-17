@@ -12,13 +12,13 @@ export async function renderizar() {
   const tela = rotas.get(nome) ?? rotas.get('inicio');
   const view = document.getElementById('view');
 
-  document.querySelectorAll('#tabbar a').forEach((a) => a.classList.toggle('ativo', a.dataset.tab === nome));
+  document.querySelectorAll('#tabbar a').forEach((a) => a.classList.toggle('ativo', a.dataset.tab === ({ chegada: 'viagem', 'outro-dia': 'viagem' }[nome] || nome)));
   view.replaceChildren();
   try {
     await tela(view, { ...contexto, params });
   } catch (e) {
     console.error(e);
-    view.innerHTML = `<p class="erro">Algo deu errado: ${e.message}</p>`;
+    view.innerHTML = `<div class="card"><p class="erro">Algo deu errado: ${String(e.message).replace(/</g, '&lt;')}</p><a class="btn" href="#/inicio">Voltar ao início</a></div>`;
   }
   window.scrollTo(0, 0);
 }
