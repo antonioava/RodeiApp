@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Rodei</title>
+  <meta name="description" content="Controle de quilometragem e reembolso de combustível">
+  <meta name="theme-color" content="#0D5A46">
+
+  <!-- PWA / iPhone -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Rodei">
+
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <div id="app" class="app">
+    <main id="view" class="view" aria-live="polite">
+      <p class="loading">Carregando…</p>
+    </main>
+
+    <nav id="tabbar" class="tabbar" hidden>
+      <a href="#/inicio" data-tab="inicio">Início</a>
+      <a href="#/viagem" data-tab="viagem">Viagem</a>
+      <a href="#/abastecimento" data-tab="abastecimento">Abastecer</a>
+      <a href="#/relatorio" data-tab="relatorio">Relatório</a>
+      <a href="#/ajustes" data-tab="ajustes">Ajustes</a>
+    </nav>
+  </div>
+
+  <div id="offline-banner" class="offline-banner" hidden>Sem internet. Tudo fica salvo no celular e sincroniza depois.</div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

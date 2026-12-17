@@ -1,0 +1,85 @@
+rules_version = '2';
+
+// Regras do Rodei
+// - Cada usuária só lê e escreve os próprios dados (users/{uid} e subcoleções).
+// - pagoAte só é alterado por você (pelo Console do Firebase); o app não consegue mudar.
+// - Assinatura: depois de pagoAte há 5 dias de folga. Passado isso, ela não registra
+//   viagens novas nem abastecimentos novos, mas continua lendo tudo (relatórios antigos).
+//
+// Convenção: grave pagoAte como Timestamp à 00:00 (horário de Brasília) do dia do vencimento.
+// O limite é pagoAte + 6 dias, ou seja, até o fim do 5º dia após o vencimento.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function logada(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function perfil(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data;
+    }
+
+    function assinaturaAtiva(uid) {
+      let p = perfil(uid);
+      return p.get('pagoAte', null) is timestamp
+        && request.time < p.pagoAte + duration.value(6, 'd');
+    }
+
+    // Campos que o app pode gravar no perfil (pagoAte fica de fora de propósito).
+    function camposPerfilPermitidos() {
+      return request.resource.data.keys().hasOnly([
+        'nome', 'carro', 'kmlPadrao', 'precoPadrao', 'tituloRelatorio', 'diaEntrega',
+        'enviarPara', 'lembretes', 'favoritos', 'viagemEmAndamento', 'fcmTokens',
+        'criadoEm', 'pagoAte'
+      ]);
+    }
+
+    match /users/{uid} {
+      allow read: if logada(uid);
+
+      // Primeiro acesso: o app cria o perfil, sem pagoAte.
+      allow create: if logada(uid)
+        && camposPerfilPermitidos()
+        && !('pagoAte' in request.resource.data);
+
+      allow update: if logada(uid)
+        && camposPerfilPermitidos()
+        // pagoAte não pode ser criado, alterado nem apagado pelo app
+        && request.resource.data.get('pagoAte', null) == resource.data.get('pagoAte', null)
+        // começar uma viagem nova exige assinatura ativa; terminar ou cancelar, não
+        && (
+          request.resource.data.get('viagemEmAndamento', null) == null
+          || request.resource.data.get('viagemEmAndamento', null) == resource.data.get('viagemEmAndamento', null)
+          || assinaturaAtiva(uid)
+        );
+
+      allow delete: if false;
+
+      match /viagens/{id} {
+        allow read: if logada(uid);
+        allow create: if logada(uid) && assinaturaAtiva(uid)
+          && request.resource.data.data is string
+          && request.resource.data.data.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && request.resource.data.km is number && request.resource.data.km >= 0;
+        // Editar viagens existentes (ex.: anexar a foto do cupom) continua liberado.
+        allow update: if logada(uid);
+        allow delete: if logada(uid) && assinaturaAtiva(uid);
+      }
+
+      match /abastecimentos/{id} {
+        allow read: if logada(uid);
+        allow create: if logada(uid) && assinaturaAtiva(uid)
+          && request.resource.data.data is string
+          && request.resource.data.data.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+        allow update: if logada(uid);
+        allow delete: if logada(uid) && assinaturaAtiva(uid);
+      }
+    }
+
+    // Todo o resto é negado.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

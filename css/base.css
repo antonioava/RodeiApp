@@ -1,0 +1,30 @@
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  font-family: var(--fonte);
+  color: var(--cor-texto);
+  background: var(--cor-fundo);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* iOS: evita zoom ao focar campos (fonte >= 16px) */
+input, select, textarea, button { font: inherit; font-size: 16px; }
+
+.app {
+  min-height: 100%;
+  padding-top: var(--safe-top);
+  padding-bottom: calc(var(--altura-tabbar) + var(--safe-bottom));
+}
+
+.view {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: var(--espaco);
+}
+
+.loading { text-align: center; color: var(--cor-texto-suave); margin-top: 40vh; }
+
+h1, h2, h3 { margin: 0 0 var(--espaco); line-height: 1.2; }

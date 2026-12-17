@@ -1,0 +1,21 @@
+rules_version = '2';
+
+// Fotos do Rodei: users/{uid}/viagens/{id}.jpg e users/{uid}/abastecimentos/{id}.jpg
+// Cada usuária só lê e envia as próprias fotos. Limite de 1 MB por foto
+// (o app reduz para ~200 KB antes de enviar).
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /users/{uid}/{pasta}/{arquivo} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && pasta in ['viagens', 'abastecimentos']
+        && request.resource.size < 1 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+
+    match /{todo=**} {
+      allow read, write: if false;
+    }
+  }
+}
