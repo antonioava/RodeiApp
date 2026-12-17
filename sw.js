@@ -1,7 +1,7 @@
 // Service worker do app: cache do "app shell" para abrir sem internet.
 // Os dados offline ficam a cargo do cache persistente do Firestore (ver js/firebase/init.js).
 // Ao mudar arquivos do app, aumente a VERSAO para forçar a atualização no iPhone.
-const VERSAO = 'rodei-v0.2.0';
+const VERSAO = 'rodei-v0.3.0';
 
 const SHELL = [
   './',
@@ -25,6 +25,7 @@ const SHELL = [
   './js/lib/calc.js',
   './js/lib/datas.js',
   './js/lib/formato.js',
+  './js/lib/icones.js',
   './js/lib/imagem.js',
   './js/lib/ui.js',
   './js/notifications/push.js',
@@ -46,6 +47,8 @@ const SHELL = [
   './vendor/xlsx.full.min.js',
   './assets/icons/icon-192.png',
   './assets/icons/apple-touch-icon.png',
+  './assets/icons/favicon-32.png',
+  './favicon.svg',
 ];
 
 self.addEventListener('install', (e) => {

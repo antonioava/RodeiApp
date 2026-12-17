@@ -1,7 +1,7 @@
 import api, { perfil, modoDemo } from '../data/api.js';
 import { lerNumero } from '../lib/formato.js';
 import { situacaoAssinatura } from '../lib/assinatura.js';
-import { esc, toast, topo } from '../lib/ui.js';
+import { esc, toast, topo, icone, aviso } from '../lib/ui.js';
 
 const num = (v) => (v == null ? '' : String(v).replace('.', ','));
 
@@ -11,9 +11,10 @@ export default function ajustes(view, { uid, sair }) {
   const s = situacaoAssinatura(p);
   const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 
-  view.innerHTML = `${topo('Ajustes')}
+  view.innerHTML = `${topo('Ajustes', '', 'Seus dados, o carro, o relatório e os lembretes.')}
     <form id="f" autocomplete="off">
-      <section class="card"><h2>Você e o carro</h2>
+      <div class="grade-ajustes">
+      <section class="card"><h2>${icone('carro')} Você e o carro</h2>
         <label class="campo"><span>Seu nome</span><input name="nome" value="${esc(p.nome)}" autocomplete="name"></label>
         <div class="grade-2">
           <label class="campo"><span>Veículo</span><input name="modelo" value="${esc(p.carro?.modelo)}" placeholder="Ex.: Fiat Argo"></label>
@@ -26,7 +27,7 @@ export default function ajustes(view, { uid, sair }) {
         <p class="sub">Valores padrão, usados até você registrar abastecimentos.</p>
       </section>
 
-      <section class="card"><h2>Relatório</h2>
+      <section class="card"><h2>${icone('relatorio')} Relatório</h2>
         <label class="campo"><span>Título do relatório</span><input name="tituloRelatorio" value="${esc(p.tituloRelatorio)}"></label>
         <div class="grade-2">
           <label class="campo"><span>Dia de entrega</span><input name="diaEntrega" inputmode="numeric" pattern="[0-9]*" value="${p.diaEntrega ?? 5}">
@@ -35,22 +36,23 @@ export default function ajustes(view, { uid, sair }) {
         </div>
       </section>
 
-      <section class="card"><h2>Lembretes</h2>
+      <section class="card"><h2>${icone('sino')} Lembretes</h2>
         <label class="interruptor"><span>3 dias antes da entrega</span><input type="checkbox" name="antesEntrega" ${l.antesEntrega !== false ? 'checked' : ''}></label>
         <label class="interruptor"><span>No dia da entrega</span><input type="checkbox" name="diaEntregaLembrete" ${l.diaEntrega !== false ? 'checked' : ''}></label>
         <label class="interruptor"><span>Após 2 dias úteis sem registro</span><input type="checkbox" name="semRegistro" ${l.semRegistro !== false ? 'checked' : ''}></label>
-        ${standalone ? '' : '<p class="aviso" style="margin:10px 0 0">No iPhone, os lembretes só funcionam com o Rodei na Tela de Início: no Safari, toque em Compartilhar e depois em <strong>Adicionar à Tela de Início</strong>.</p>'}
-        <button type="button" class="btn btn--secundario" id="ativar" style="margin-top:12px">🔔 Ativar notificações neste celular</button>
+        <div style="margin-top:12px">${standalone ? '' : aviso('No iPhone, os lembretes só funcionam com o Rodei na Tela de Início: no Safari, toque em Compartilhar e depois em <strong>Adicionar à Tela de Início</strong>.', { ic: 'info' })}</div>
+        <button type="button" class="btn btn--secundario" id="ativar">${icone('sino')} Ativar notificações neste celular</button>
       </section>
+      </div>
 
-      <button class="btn" type="submit">Salvar ajustes</button>
+      <div class="barra-salvar"><button class="btn" type="submit">Salvar ajustes</button></div>
     </form>
 
-    <section class="card" style="margin-top:var(--espaco)">
+    <section class="card conta">
       ${modoDemo() ? '<p class="sub" style="margin-top:0">Você está no modo demonstração.</p>'
         : `<p class="sub" style="margin-top:0">Assinatura: ${s.pagoAte ? `paga até ${s.pagoAte.toLocaleDateString('pt-BR')}` : 'aguardando confirmação do pagamento'}</p>`}
-      ${modoDemo() ? '<button class="btn btn--fantasma" id="reiniciar">Recomeçar dados de exemplo</button>' : ''}
-      <button class="btn btn--perigo" id="sair">${modoDemo() ? 'Sair da demonstração' : 'Sair da conta'}</button>
+      ${modoDemo() ? `<button class="btn btn--fantasma" id="reiniciar">${icone('recomecar')} Recomeçar dados de exemplo</button>` : ''}
+      <button class="btn btn--perigo" id="sair">${icone('sair')} ${modoDemo() ? 'Sair da demonstração' : 'Sair da conta'}</button>
     </section>`;
 
   const f = view.querySelector('#f');

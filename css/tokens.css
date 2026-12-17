@@ -1,25 +1,48 @@
-/* Tokens de design do Rodei.
-   Valores provisórios: ajustar quando a demonstração em HTML do visual for incorporada. */
+/* Tokens de design do Rodei: verde-escuro com destaque âmbar, fonte Inter. */
 :root {
   --cor-primaria: #0D5A46;
-  --cor-primaria-escura: #08402F;
-  --cor-primaria-clara: #E6F1ED;
-  --cor-destaque: #F5A623;   /* âmbar: confirmar tom com a demonstração */
-  --cor-texto: #1B2420;
-  --cor-texto-suave: #5C6B65;
-  --cor-fundo: #F6F8F7;
+  --cor-primaria-forte: #0A4A39;
+  --cor-primaria-escura: #073528;
+  --cor-primaria-media: #127A61;
+  --cor-primaria-clara: #E7F2EE;
+  --cor-primaria-clara-2: #D3E8E0;
+
+  --cor-destaque: #F5A623;
+  --cor-destaque-forte: #E08F0B;
+  --cor-destaque-texto: #3A2600;
+  --cor-destaque-clara: #FFF4DE;
+
+  --cor-texto: #15211C;
+  --cor-texto-suave: #5A6B64;
+  --cor-texto-fraco: #8A9993;
+  --cor-fundo: #F3F6F5;
   --cor-superficie: #FFFFFF;
-  --cor-borda: #DCE3E0;
+  --cor-borda: #E1E8E5;
+  --cor-borda-forte: #CBD6D1;
   --cor-erro: #C0392B;
+  --cor-erro-clara: #FDECEA;
 
   --fonte: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
+  --raio-p: 10px;
   --raio: 14px;
   --raio-grande: 20px;
+  --raio-xl: 28px;
   --espaco: 16px;
+  --espaco-pagina: 18px;
   --altura-botao: 56px;   /* botões grandes */
-  --altura-tabbar: 64px;
+  --altura-campo: 54px;
+  --altura-tabbar: 68px;
+  --largura-menu: 256px;
+
+  --sombra-1: 0 1px 2px rgba(10, 40, 32, .05), 0 1px 1px rgba(10, 40, 32, .03);
+  --sombra-2: 0 1px 2px rgba(10, 40, 32, .05), 0 8px 24px -6px rgba(10, 40, 32, .08);
+  --sombra-3: 0 12px 32px -8px rgba(7, 53, 40, .35);
 
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (min-width: 960px) {
+  :root { --espaco-pagina: 40px; --espaco: 20px; }
 }

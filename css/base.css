@@ -2,10 +2,12 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
+html { -webkit-text-size-adjust: 100%; }
 html, body {
   margin: 0;
-  height: 100%;
+  min-height: 100%;
   font-family: var(--fonte);
+  font-feature-settings: "cv11", "ss01";
   color: var(--cor-texto);
   background: var(--cor-fundo);
   -webkit-font-smoothing: antialiased;
@@ -15,18 +17,33 @@ html, body {
 /* iOS: evita zoom ao focar campos (fonte >= 16px) */
 input, select, textarea, button { font: inherit; font-size: 16px; }
 
+a { color: var(--cor-primaria); }
+:focus-visible { outline: 3px solid rgba(245, 166, 35, .7); outline-offset: 2px; }
+
+h1, h2, h3 { margin: 0 0 var(--espaco); line-height: 1.2; letter-spacing: -.01em; }
+
+/* Ícones SVG */
+.ic { width: 1.25em; height: 1.25em; flex: none; vertical-align: -0.25em; }
+
+/* ---------- Estrutura geral ---------- */
 .app {
-  min-height: 100%;
+  min-height: 100vh;
   padding-top: var(--safe-top);
-  padding-bottom: calc(var(--altura-tabbar) + var(--safe-bottom));
+  padding-bottom: calc(var(--altura-tabbar) + var(--safe-bottom) + 12px);
 }
+.app--sem-menu { padding-bottom: 0; }
 
 .view {
-  max-width: 560px;
+  max-width: 600px;
   margin: 0 auto;
-  padding: var(--espaco);
+  padding: 14px var(--espaco-pagina) 24px;
 }
 
 .loading { text-align: center; color: var(--cor-texto-suave); margin-top: 40vh; }
 
-h1, h2, h3 { margin: 0 0 var(--espaco); line-height: 1.2; }
+@media (min-width: 960px) {
+  .app { padding-top: 0; padding-bottom: 0; padding-left: var(--largura-menu); }
+  .app--sem-menu { padding-left: 0; }
+  .view { max-width: 1180px; padding: 36px var(--espaco-pagina) 56px; }
+  .view--estreita { max-width: 760px; }
+}

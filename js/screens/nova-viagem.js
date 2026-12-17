@@ -3,15 +3,15 @@ import { kmPessoal } from '../lib/calc.js';
 import { hojeISO } from '../lib/datas.js';
 import { km as fmtKm, lerNumero } from '../lib/formato.js';
 import { situacaoAssinatura } from '../lib/assinatura.js';
-import { esc, toast, topo } from '../lib/ui.js';
+import { esc, toast, topo, icone } from '../lib/ui.js';
 import { htmlFavoritos, ligarEstrela } from '../components/favoritos.js';
 
 export function bloqueada() {
   return !modoDemo() && !situacaoAssinatura(perfil()).ativa;
 }
 
-export const htmlBloqueio = () => `<div class="card"><h2>Registros bloqueados</h2>
-  <p>A assinatura está vencida há mais de 5 dias, então não dá para registrar viagens novas.
+export const htmlBloqueio = () => `<div class="card"><h2>${icone('cadeado')} Registros bloqueados</h2>
+  <p class="sub">A assinatura está vencida há mais de 5 dias, então não dá para registrar viagens novas.
   Seus relatórios continuam disponíveis em <a href="#/relatorio">Relatório</a>.</p></div>`;
 
 export const datalistLugares = (lugares) =>
@@ -24,24 +24,33 @@ export default async function novaViagem(view, { uid }) {
 
   const [{ ultimoKm, ultimoDestino }, lugares] = await Promise.all([api.ultimoRegistro(uid), api.lugaresUsados(uid)]);
 
-  view.innerHTML = `${topo('Nova viagem')}
-    <form id="f" autocomplete="off">
-      <div class="card">
-        <label class="campo campo--grande"><span>Km do painel na saída</span>
-          <input name="kmIni" inputmode="numeric" pattern="[0-9]*" value="${ultimoKm ?? ''}" placeholder="Ex.: 48210" required>
-          <small id="info-km">${ultimoKm ? `Último km registrado: ${fmtKm(ultimoKm)}` : 'Primeira viagem: digite o km que aparece no painel.'}</small></label>
+  view.innerHTML = `${topo('Nova viagem', '', 'Registre a saída agora e a chegada quando chegar.')}
+    <form id="f" autocomplete="off" class="layout">
+      <div class="layout__principal">
+        <div class="card">
+          <label class="campo campo--grande"><span>Km do painel na saída</span>
+            <input name="kmIni" inputmode="numeric" pattern="[0-9]*" value="${ultimoKm ?? ''}" placeholder="Ex.: 48210" required>
+            <small id="info-km">${ultimoKm ? `Último km registrado: ${fmtKm(ultimoKm)}` : 'Primeira viagem: digite o km que aparece no painel.'}</small></label>
 
-        <label class="campo"><span>Saindo de</span><input name="de" list="lugares" value="${esc(ultimoDestino)}" placeholder="Ex.: Escritório" required></label>
+          <label class="campo"><span>Saindo de</span><input name="de" list="lugares" value="${esc(ultimoDestino)}" placeholder="Ex.: Escritório" required></label>
 
-        <label class="campo"><span>Indo para</span>
-          <div class="campo-linha"><input name="para" list="lugares" placeholder="Para onde você vai?" required>
-          <button type="button" class="estrela" id="estrela" aria-label="Salvar nos favoritos">★</button></div></label>
-        <div id="favs">${htmlFavoritos(p.favoritos)}</div>
+          <label class="campo"><span>Indo para</span>
+            <div class="campo-linha"><input name="para" list="lugares" placeholder="Para onde você vai?" required>
+            <button type="button" class="estrela" id="estrela" aria-label="Salvar nos favoritos">${icone('estrela')}</button></div></label>
+          <div id="favs">${htmlFavoritos(p.favoritos)}</div>
+          ${datalistLugares(lugares)}
+          <button class="btn btn--destaque" type="submit">${icone('carro')} Começar viagem</button>
+        </div>
       </div>
-      ${datalistLugares(lugares)}
-      <button class="btn btn--destaque" type="submit">🚗 Começar viagem</button>
-    </form>
-    <div class="botoes"><a class="btn btn--fantasma" href="#/outro-dia">📅 Registrar viagem de outro dia</a></div>`;
+      <aside class="layout__lado">
+        <div class="card">
+          <h2>${icone('calendario')} Esqueceu de registrar?</h2>
+          <p class="sub" style="margin-bottom:14px">Se o celular descarregou e você anotou no papel, lance a viagem com a data certa.</p>
+          <a class="btn btn--contorno" href="#/outro-dia">Viagem de outro dia</a>
+        </div>
+        <div class="card dica">${icone('info')}<span>Se o km do painel estiver maior que o último registrado, a diferença conta como <strong>uso pessoal</strong> e fica fora do reembolso.</span></div>
+      </aside>
+    </form>`;
 
   const f = view.querySelector('#f');
   const info = view.querySelector('#info-km');

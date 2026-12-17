@@ -13,6 +13,7 @@ import ajustes from './screens/ajustes.js';
 
 const view = document.getElementById('view');
 const tabbar = document.getElementById('tabbar');
+const mostrarMenu = (sim) => { tabbar.hidden = !sim; document.getElementById('app').classList.toggle('app--sem-menu', !sim); };
 const CHAVE_MODO = 'rodei-modo';
 
 // Service worker (cache do app + notificações)
@@ -36,12 +37,12 @@ async function entrarNoApp(uid, sair) {
   await api.carregarPerfil(uid);
   api.enviarPendentes();
   router.definirContexto({ uid, sair });
-  tabbar.hidden = false;
+  mostrarMenu(true);
   if (!roteadorIniciado) { roteadorIniciado = true; router.iniciarRoteador(); } else router.renderizar();
 }
 
 function mostrarLogin(acoes) {
-  tabbar.hidden = true;
+  mostrarMenu(false);
   view.replaceChildren();
   login(view, acoes);
 }
@@ -69,6 +70,7 @@ async function iniciar() {
       try { await entrarNoApp(usuario.uid, async () => { await auth.sair(); location.hash = ''; }); }
       catch (e) {
         console.error(e);
+        mostrarMenu(false);
         view.innerHTML = `<div class="card"><h2>Não foi possível abrir seus dados</h2><p class="erro">${e.message}</p>
           <button class="btn" onclick="location.reload()">Tentar de novo</button></div>`;
       }
