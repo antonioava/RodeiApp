@@ -43,6 +43,14 @@ rodeiapp/
 └── docs/configuracao-firebase.md
 ```
 
+## Logomarca
+
+O ícone do Rodei é um "R" desenhado como rota: o ponto de partida embaixo e a perna em âmbar seguindo a estrada.
+
+- `assets/logo/rodei-icone.svg`: original em vetor (também usado como `favicon.svg`)
+- `assets/logo/rodei-icone-1024.png`: versão em alta resolução
+- `assets/icons/`: ícones do PWA (192, 512, maskable), do iPhone (`apple-touch-icon.png`) e favicon PNG
+
 ## Dados (Firestore)
 
 | Caminho | Campos |
