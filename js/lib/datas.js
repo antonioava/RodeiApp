@@ -16,7 +16,7 @@ export const nomeMes = (am) => { const [a, m] = am.split('-').map(Number); retur
 
 /**
  * Data de entrega do relatório do mês `am`.
- * PREMISSA (confirmar): o relatório de um mês é entregue no `diaEntrega` do mês seguinte.
+ * Regra confirmada: o relatório de um mês é entregue no `diaEntrega` do mês seguinte.
  * Se o dia não existir no mês (ex.: 31 em fevereiro), usa o último dia.
  */
 export function dataEntrega(am, diaEntrega) {

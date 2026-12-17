@@ -24,7 +24,7 @@ const somarMeses = (am, n) => { const [a, m] = am.split('-').map(Number); const 
 const ultimoDiaDoMes = (am) => { const [a, m] = am.split('-').map(Number); return new Date(Date.UTC(a, m, 0)).getUTCDate(); };
 const ehDiaUtil = (iso) => { const s = deISO(iso).getUTCDay(); return s !== 0 && s !== 6; };
 
-/** PREMISSA (igual ao app): o relatório do mês `am` é entregue no diaEntrega do mês seguinte. */
+/** Regra (igual ao app): o relatório do mês `am` é entregue no diaEntrega do mês seguinte. */
 const dataEntrega = (am, dia) => { const prox = somarMeses(am, 1); return `${prox}-${pad(Math.min(dia, ultimoDiaDoMes(prox)))}`; };
 
 function diasUteisEntre(isoIni, isoFim) {
