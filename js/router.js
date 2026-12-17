@@ -14,6 +14,7 @@ export async function renderizar() {
 
   document.querySelectorAll('#tabbar a').forEach((a) => a.classList.toggle('ativo', a.dataset.tab === ({ chegada: 'viagem', 'outro-dia': 'viagem' }[nome] || nome)));
   view.replaceChildren();
+  view.className = 'view';
   try {
     await tela(view, { ...contexto, params });
   } catch (e) {

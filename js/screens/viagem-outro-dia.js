@@ -1,7 +1,7 @@
 import api, { perfil } from '../data/api.js';
 import { lerNumero } from '../lib/formato.js';
 import { hojeISO, paraBR } from '../lib/datas.js';
-import { toast, topo, ligarVoltar } from '../lib/ui.js';
+import { toast, topo, ligarVoltar, icone } from '../lib/ui.js';
 import { criarCalendario } from '../components/calendario.js';
 import { htmlFavoritos, ligarEstrela } from '../components/favoritos.js';
 import { bloqueada, htmlBloqueio, datalistLugares } from './nova-viagem.js';
@@ -13,27 +13,31 @@ export default async function viagemOutroDia(view, { uid }) {
   const estac = htmlEstacionamento();
   let data = hojeISO();
 
-  view.innerHTML = `${topo('Viagem de outro dia', 'viagem')}
-    <p class="sub" style="margin-bottom:12px">Para quando o celular descarregou e você anotou no papel.</p>
-    <div id="cal"></div>
-    <form id="f" autocomplete="off">
-      <div class="card">
-        <p style="margin-top:0"><strong>Dia: <span id="dia">${paraBR(data)}</span></strong></p>
-        <label class="campo"><span>Saindo de</span><input name="de" list="lugares" required></label>
-        <div id="favs-de">${htmlFavoritos(perfil().favoritos)}</div>
-        <label class="campo"><span>Indo para</span>
-          <div class="campo-linha"><input name="para" list="lugares" required>
-          <button type="button" class="estrela" id="estrela" aria-label="Salvar nos favoritos">★</button></div></label>
-        <div id="favs-para">${htmlFavoritos(perfil().favoritos)}</div>
-        <div class="grade-2">
-          <label class="campo"><span>Km inicial</span><input name="kmIni" inputmode="numeric" pattern="[0-9]*" required></label>
-          <label class="campo"><span>Km final</span><input name="kmFim" inputmode="numeric" pattern="[0-9]*" required></label>
+  view.innerHTML = `${topo('Viagem de outro dia', 'viagem', 'Para quando o celular descarregou e você anotou no papel.')}
+    <form id="f" autocomplete="off" class="layout">
+      <aside class="layout__lado layout__lado--topo">
+        <p class="secao-titulo">1. Escolha o dia</p>
+        <div id="cal"></div>
+      </aside>
+      <div class="layout__principal">
+        <p class="secao-titulo">2. Dados da viagem · <span id="dia" style="color:var(--cor-primaria)">${paraBR(data)}</span></p>
+        <div class="card">
+          <label class="campo"><span>Saindo de</span><input name="de" list="lugares" placeholder="Ex.: Escritório" required></label>
+          <div id="favs-de">${htmlFavoritos(perfil().favoritos)}</div>
+          <label class="campo"><span>Indo para</span>
+            <div class="campo-linha"><input name="para" list="lugares" placeholder="Para onde foi?" required>
+            <button type="button" class="estrela" id="estrela" aria-label="Salvar nos favoritos">${icone('estrela')}</button></div></label>
+          <div id="favs-para">${htmlFavoritos(perfil().favoritos)}</div>
+          <div class="grade-2">
+            <label class="campo" style="margin-bottom:0"><span>Km inicial</span><input name="kmIni" inputmode="numeric" pattern="[0-9]*" required></label>
+            <label class="campo" style="margin-bottom:0"><span>Km final</span><input name="kmFim" inputmode="numeric" pattern="[0-9]*" required></label>
+          </div>
         </div>
+        ${datalistLugares(lugares)}
+        ${estac.html}
+        ${htmlResultado()}
+        <button class="btn btn--destaque" type="submit">${icone('mais')} Salvar viagem</button>
       </div>
-      ${datalistLugares(lugares)}
-      ${estac.html}
-      ${htmlResultado()}
-      <button class="btn btn--destaque" type="submit">Salvar viagem</button>
     </form>`;
   ligarVoltar(view);
 
