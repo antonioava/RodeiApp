@@ -1,7 +1,7 @@
 // Service worker do app: cache do "app shell" para abrir sem internet.
 // Os dados offline ficam a cargo do cache persistente do Firestore (ver js/firebase/init.js).
 // Ao mudar arquivos do app, aumente a VERSAO para forçar a atualização no iPhone.
-const VERSAO = 'rodei-v0.3.0';
+const VERSAO = 'rodei-v0.3.1';
 
 const SHELL = [
   './',
@@ -52,7 +52,8 @@ const SHELL = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSAO).then((c) => c.addAll(SHELL)));
+  // cache: 'reload' ignora o cache HTTP do navegador, para não guardar arquivos velhos.
+  e.waitUntil(caches.open(VERSAO).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))));
   self.skipWaiting();
 });
 
@@ -75,7 +76,8 @@ self.addEventListener('fetch', (e) => {
 
   if (url.origin === self.location.origin) {
     e.respondWith(
-      fetch(e.request)
+      // no-cache: sempre confere com o servidor se o arquivo mudou (evita misturar versões).
+      fetch(e.request, { cache: 'no-cache' })
         .then((r) => { if (r.ok) { const c = r.clone(); caches.open(VERSAO).then((cache) => cache.put(e.request, c)); } return r; })
         .catch(() => caches.match(e.request, { ignoreSearch: true }).then((r) => r || caches.match('./index.html')))
     );

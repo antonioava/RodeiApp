@@ -60,7 +60,7 @@ export default async function inicio(view, { uid }) {
       ${modoDemo() ? '<span class="selo-demo so-pc">Modo demonstração</span>' : ''}
     </header>
     ${avisoAssinatura(p)}
-    ${andamento ? aviso(`<strong>Viagem em andamento</strong><br>${esc(andamento.de)} → ${esc(andamento.para)} · toque para registrar a chegada`, { ic: 'carro', tipo: 'andamento', link: '#/chegada' }) : ''}
+    ${andamento ? aviso(`<strong>Viagem em andamento</strong><br>${esc(andamento.de)} ${icone('seta')} ${esc(andamento.para)} · toque para registrar a chegada`, { ic: 'carro', tipo: 'andamento', link: '#/chegada' }) : ''}
 
     <div class="layout">
       <div class="layout__principal">
