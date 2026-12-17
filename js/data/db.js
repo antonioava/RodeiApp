@@ -7,7 +7,7 @@
 // NÃO devem ser aguardadas com `await` na interface (a promessa só termina quando o servidor confirma).
 import {
   doc, getDoc, setDoc, updateDoc, collection, query, where, orderBy, limit,
-  getDocs, onSnapshot, serverTimestamp, arrayUnion, arrayRemove, deleteField,
+  getDocs, onSnapshot, serverTimestamp, arrayUnion, arrayRemove, deleteField, deleteDoc,
 } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 import { db } from '../firebase/init.js';
 import { inicioMes, fimMes } from '../lib/datas.js';
@@ -24,7 +24,8 @@ export const PERFIL_PADRAO = {
   tituloRelatorio: 'Relatório de quilometragem',
   diaEntrega: 5,
   enviarPara: '',
-  lembretes: { antesEntrega: true, diaEntrega: true, semRegistro: true },
+  lembretes: { antesEntrega: true, diaEntrega: true, semRegistro: true, diario: false },
+  enviados: {},
   favoritos: [],
   viagemEmAndamento: null,
 };
@@ -64,6 +65,7 @@ export function salvarViagem(uid, viagem, { limparAndamento = true } = {}) {
 }
 
 export const atualizarViagem = (uid, id, campos) => semEsperar(updateDoc(doc(colViagens(uid), id), campos));
+export const excluirViagem = (uid, id) => semEsperar(deleteDoc(doc(colViagens(uid), id)));
 
 export async function viagensDoMes(uid, am) {
   const q = query(colViagens(uid), where('data', '>=', inicioMes(am)), where('data', '<=', fimMes(am)), orderBy('data'));
@@ -93,6 +95,17 @@ export async function lugaresUsados(uid) {
   return [...lugares];
 }
 
+/** Lugares já usados com a data da última visita (mais recentes primeiro). */
+export async function lugares(uid) {
+  const q = query(colViagens(uid), orderBy('data', 'desc'), limit(300));
+  const mapa = new Map();
+  (await getDocs(q)).forEach((d) => {
+    const v = d.data();
+    for (const nome of [v.para, v.de]) if (nome && !mapa.has(nome)) mapa.set(nome, v.data);
+  });
+  return [...mapa].map(([nome, ultima]) => ({ nome, ultima }));
+}
+
 // ---------- Abastecimentos ----------
 
 export function salvarAbastecimento(uid, abast) {
@@ -102,6 +115,7 @@ export function salvarAbastecimento(uid, abast) {
 }
 
 export const atualizarAbastecimento = (uid, id, campos) => semEsperar(updateDoc(doc(colAbast(uid), id), campos));
+export const excluirAbastecimento = (uid, id) => semEsperar(deleteDoc(doc(colAbast(uid), id)));
 
 export async function abastecimentosDoMes(uid, am) {
   const q = query(colAbast(uid), where('data', '>=', inicioMes(am)), where('data', '<=', fimMes(am)), orderBy('data'));

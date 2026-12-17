@@ -20,8 +20,10 @@ export async function dadosRelatorio(uid, am) {
 }
 
 export const nomeArquivo = (d, ext) => {
-  const nome = (d.perfil.nome || 'rodei').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w]+/g, '-').toLowerCase();
-  return `relatorio-km-${d.am}-${nome}.${ext}`;
+  const limpar = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().replace(/[^\w]+/g, '_');
+  const [ano, mes] = d.am.split('-').map(Number);
+  const MESES = ['Janeiro', 'Fevereiro', 'Marco', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+  return `Reembolso_${MESES[mes - 1]}_${ano}${d.perfil.nome ? `_${limpar(d.perfil.nome)}` : ''}.${ext}`;
 };
 
 /** Carrega um script clássico (bibliotecas em /vendor) uma única vez. */

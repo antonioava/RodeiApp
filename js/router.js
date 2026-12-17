@@ -12,9 +12,11 @@ export async function renderizar() {
   const tela = rotas.get(nome) ?? rotas.get('inicio');
   const view = document.getElementById('view');
 
-  document.querySelectorAll('#tabbar a').forEach((a) => a.classList.toggle('ativo', a.dataset.tab === ({ chegada: 'viagem', 'outro-dia': 'viagem' }[nome] || nome)));
+  document.querySelectorAll('#tabbar a').forEach((a) => a.classList.toggle('ativo', a.dataset.tab === ({ chegada: 'viagens', 'outro-dia': 'viagens', viagem: 'viagens', abastecimento: 'inicio' }[nome] || nome)));
   view.replaceChildren();
   view.className = 'view';
+  document.body.classList.remove('modo-form');
+  document.querySelectorAll('dialog.folha').forEach((d) => d.remove());
   try {
     await tela(view, { ...contexto, params });
   } catch (e) {

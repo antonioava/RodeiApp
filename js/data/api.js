@@ -54,7 +54,7 @@ api.salvarViagem = (uid, viagem, opcoes = {}) => {
 };
 
 for (const nome of [
-  'atualizarViagem', 'viagensDoMes', 'viagensEntre', 'ultimasViagens', 'lugaresUsados',
+  'atualizarViagem', 'excluirViagem', 'excluirAbastecimento', 'lugares', 'viagensDoMes', 'viagensEntre', 'ultimasViagens', 'lugaresUsados',
   'salvarAbastecimento', 'atualizarAbastecimento', 'abastecimentosDoMes', 'ultimosAbastecimentos',
   'ultimoRegistro', 'anexarFoto', 'enviarPendentes',
 ]) {
