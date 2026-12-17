@@ -1,6 +1,6 @@
 // Fotos (cupom de estacionamento e de abastecimento) no Firebase Storage:
-//   users/{uid}/viagens/{viagemId}.jpg
-//   users/{uid}/abastecimentos/{abastId}.jpg
+//   users/{uid}/viagens/{viagemId}-{campo}.jpg
+//   users/{uid}/abastecimentos/{abastId}-{campo}.jpg
 //
 // O SDK do Storage não tem fila offline. Por isso a foto (já reduzida) vai primeiro
 // para uma fila no IndexedDB e é enviada quando houver internet.
@@ -37,7 +37,7 @@ async function operar(modo, fn) {
  */
 export async function anexarFoto(uid, tipo, id, campo, arquivo) {
   const blob = await reduzirImagem(arquivo);
-  const caminho = `users/${uid}/${tipo}/${id}.jpg`;
+  const caminho = `users/${uid}/${tipo}/${id}-${campo}.jpg`;
   await operar('readwrite', (loja) => loja.put({ caminho, uid, tipo, id, campo, blob }));
   enviarPendentes();
 }

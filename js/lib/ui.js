@@ -1,5 +1,6 @@
 // Pequenos utilitários de interface.
 import { icone } from './icones.js';
+import { paraBR, hojeISO, deISO } from './datas.js';
 
 export { icone };
 
@@ -14,41 +15,63 @@ export function toast(msg, ms = 2600) {
   setTimeout(() => t.remove(), ms);
 }
 
-/** Cabeçalho da tela, com botão voltar e subtítulo opcionais. */
-export const topo = (titulo, voltar, sub = '') =>
-  `<header class="topo">${voltar ? `<button class="voltar" data-voltar="${voltar}" aria-label="Voltar">${icone('voltar')}</button>` : ''}
-    <div class="topo__textos"><h1>${esc(titulo)}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}</div></header>`;
+/** Cabeçalho da tela: botão voltar (quadrado) opcional, título e um elemento à direita. */
+export const topo = (titulo, voltar = '', direita = '') =>
+  `<header class="topo">${voltar ? `<a class="btn-quadrado" href="#/${voltar}" aria-label="Voltar">${icone('voltar')}</a>` : ''}
+    <h1>${esc(titulo)}</h1>${direita}</header>`;
 
-/** Desenho decorativo de estrada usado no fundo dos destaques verdes. */
-export const decoEstrada = () => `<svg class="hero__deco" viewBox="0 0 240 240" fill="none" aria-hidden="true">
-  <path d="M20 250C40 170 120 190 150 130S200 40 260 30" stroke="rgba(255,255,255,.07)" stroke-width="46" stroke-linecap="round"/>
-  <path d="M20 250C40 170 120 190 150 130S200 40 260 30" stroke="rgba(245,166,35,.55)" stroke-width="3" stroke-dasharray="10 12" stroke-linecap="round"/></svg>`;
+/** Mantido por compatibilidade: o botão voltar agora é um link. */
+export const ligarVoltar = () => {};
 
-/** Aviso com ícone; se tiver link, vira um bloco clicável com seta. */
-export const aviso = (html, { ic = 'info', tipo = '', link = '' } = {}) => {
-  const classe = `aviso${tipo ? ` aviso--${tipo}` : ''}`;
-  const corpo = `${icone(ic)}<div class="aviso__texto">${html}</div>${link ? icone('avancar', 'aviso__seta') : ''}`;
-  return link ? `<a href="${link}" class="${classe}">${corpo}</a>` : `<div class="${classe}">${corpo}</div>`;
-};
+/** Telas de formulário: escondem a barra de abas no celular e usam o botão fixo no rodapé. */
+export const modoFormulario = (ativo) => document.body.classList.toggle('modo-form', ativo);
 
-export function ligarVoltar(view) {
-  view.querySelectorAll('[data-voltar]').forEach((b) => b.addEventListener('click', () => { location.hash = `#/${b.dataset.voltar}`; }));
+/** Botão de ação fixo no rodapé (celular) ou no fim da coluna (computador). */
+export const rodapeAcao = (botaoHtml, infoHtml = '') =>
+  `<div class="rodape-acao"><div class="rodape-acao__inner">${infoHtml ? `<p class="rodape-acao__info" id="rodape-info">${infoHtml}</p>` : '<p class="rodape-acao__info" id="rodape-info" hidden></p>'}${botaoHtml}</div></div>`;
+
+/** "Hoje", "Ontem" ou dd/mm. */
+export function quando(iso) {
+  const hoje = hojeISO();
+  if (iso === hoje) return 'Hoje';
+  if (iso === hojeISO(new Date(deISO(hoje).getTime() - 86400000))) return 'Ontem';
+  return paraBR(iso).slice(0, 5);
 }
 
-/** Campo de foto (cupom). Retorna { html, ligar(view) → () => File|null }. */
-export function campoFoto(id, rotulo) {
-  return {
-    html: `<label class="campo"><span>${rotulo}</span>
-      <div class="foto-btn"><label class="btn btn--pequeno" for="${id}">${icone('camera')} Tirar foto</label>
-      <input id="${id}" type="file" accept="image/*" capture="environment"><img class="foto-preview" id="${id}-prev" hidden alt=""></div></label>`,
-    ligar(view) {
-      const input = view.querySelector(`#${id}`);
-      const prev = view.querySelector(`#${id}-prev`);
-      input.addEventListener('change', () => {
-        const f = input.files[0];
-        if (f) { prev.src = URL.createObjectURL(f); prev.hidden = false; }
-      });
-      return () => input.files[0] || null;
-    },
-  };
+/** Ligação de um input de foto escondido; mostra a miniatura em `alvo`. Retorna () => File|null. */
+export function ligarFoto(input, aoEscolher) {
+  let arquivo = null;
+  input.addEventListener('change', () => {
+    arquivo = input.files[0] || null;
+    if (arquivo) aoEscolher(URL.createObjectURL(arquivo), arquivo);
+  });
+  return () => arquivo;
+}
+
+/**
+ * Folha (modal) simples. campos: [{ nome, rotulo, valor, tipo, inputmode, placeholder }].
+ * Resolve com os valores digitados, ou null se cancelar.
+ */
+export function folha({ titulo, sub = '', campos = [], html = '', ok = 'Salvar', cancelar = 'Cancelar', perigo = false }) {
+  return new Promise((resolver) => {
+    const d = document.createElement('dialog');
+    d.className = 'folha';
+    d.innerHTML = `<form method="dialog" class="folha__caixa">
+      <h2>${esc(titulo)}</h2>${sub ? `<p class="sub">${sub}</p>` : ''}${html}
+      ${campos.map((c) => `<input name="${c.nome}" aria-label="${esc(c.rotulo || c.nome)}" value="${esc(c.valor ?? '')}" type="${c.tipo || 'text'}"
+        ${c.inputmode ? `inputmode="${c.inputmode}"` : ''} ${c.placeholder ? `placeholder="${esc(c.placeholder)}"` : ''}>`).join('')}
+      <div class="folha__botoes"><button type="button" class="btn btn--claro" data-x>${esc(cancelar)}</button>
+        <button class="btn${perigo ? ' btn--perigo' : ''}" value="ok">${esc(ok)}</button></div></form>`;
+    document.body.append(d);
+    const fechar = (v) => { d.close(); d.remove(); resolver(v); };
+    d.querySelector('[data-x]').addEventListener('click', () => fechar(null));
+    d.addEventListener('cancel', (e) => { e.preventDefault(); fechar(null); });
+    d.addEventListener('click', (e) => { if (e.target === d) fechar(null); });
+    d.querySelector('form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      fechar(Object.fromEntries(campos.map((c) => [c.nome, d.querySelector(`[name="${c.nome}"]`).value.trim()])));
+    });
+    d.showModal();
+    d.querySelector('input')?.focus();
+  });
 }

@@ -29,7 +29,7 @@ export function criarCalendario({ valor = hojeISO(), aoEscolher } = {}) {
         cels += `<button type="button" class="cal__cel${iso === hoje ? ' hoje' : ''}${iso === selecionado ? ' sel' : ''}" data-dia="${iso}" ${iso > hoje ? 'disabled' : ''}>${d}</button>`;
       }
       el.innerHTML = `<div class="cal__topo">
-          <button type="button" class="cal__seta" data-nav="-1" aria-label="Mês anterior">${icone('voltar')}</button>
+          <button type="button" class="cal__seta" data-nav="-1" aria-label="Mês anterior">${icone('anterior')}</button>
           <span class="cal__titulo"><button type="button" data-modo="meses">${MESES_LONGOS[mes - 1]}</button> <button type="button" data-modo="anos">${ano}</button></span>
           <button type="button" class="cal__seta" data-nav="1" aria-label="Próximo mês" ${am >= amHoje ? 'disabled style="opacity:.3"' : ''}>${icone('avancar')}</button>
         </div><div class="cal__grade">${cels}</div>`;
@@ -44,7 +44,7 @@ export function criarCalendario({ valor = hojeISO(), aoEscolher } = {}) {
       const anoHoje = Number(hoje.slice(0, 4));
       const anos = Array.from({ length: 12 }, (_, i) => anoBase - 11 + i);
       const cels = anos.map((a) => `<button type="button" class="cal__cel${a === ano ? ' sel' : ''}" data-ano="${a}" ${a > anoHoje ? 'disabled' : ''}>${a}</button>`).join('');
-      el.innerHTML = `<div class="cal__topo"><button type="button" class="cal__seta" data-anos="-12" aria-label="Anos anteriores">${icone('voltar')}</button><span class="cal__titulo">${anos[0]} – ${anos.at(-1)}</span>
+      el.innerHTML = `<div class="cal__topo"><button type="button" class="cal__seta" data-anos="-12" aria-label="Anos anteriores">${icone('anterior')}</button><span class="cal__titulo">${anos[0]} – ${anos.at(-1)}</span>
         <button type="button" class="cal__seta" data-anos="12" ${anos.at(-1) >= anoHoje ? 'disabled style="opacity:.3"' : ''} aria-label="Próximos anos">${icone('avancar')}</button></div>
         <div class="cal__grade cal__grade--3">${cels}</div>`;
     }

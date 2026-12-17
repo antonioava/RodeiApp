@@ -5,22 +5,23 @@ import { custoCombustivel } from '../lib/calc.js';
 import { reduzirImagem } from '../lib/imagem.js';
 
 export const DEMO = true;
-const CHAVE = 'rodei-demo-v1';
+const CHAVE = 'rodei-demo-v2';
 
 const PERFIL_DEMO = {
-  nome: 'Mariana',
-  carro: { modelo: 'Fiat Argo 1.3', placa: 'RDE-1A23' },
-  kmlPadrao: 12,
-  precoPadrao: 6.19,
-  tituloRelatorio: 'Relatório de quilometragem',
+  nome: 'Juliana Alves',
+  carro: { modelo: 'Onix 1.0', placa: 'ABC-1D23' },
+  kmlPadrao: 11.2,
+  precoPadrao: 6.25,
+  tituloRelatorio: 'Controle de Quilometragem',
   diaEntrega: 5,
-  enviarPara: 'financeiro@empresa.com.br',
-  lembretes: { antesEntrega: true, diaEntrega: true, semRegistro: true },
-  favoritos: ['Escritório', 'Cliente Alfa', 'Fornecedor Beta'],
+  enviarPara: 'Gestor · WhatsApp',
+  lembretes: { antesEntrega: true, diaEntrega: true, semRegistro: true, diario: false },
+  enviados: {},
+  favoritos: ['Casa', 'Empresa', 'Escritório Centro'],
   viagemEmAndamento: null,
 };
 
-const LUGARES = ['Escritório', 'Cliente Alfa', 'Fornecedor Beta', 'Banco', 'Cartório', 'Cliente Gama', 'Obra Centro'];
+const CLIENTES = ['Cliente Silva', 'Construtora Alfa', 'Mercado Bom Preço', 'Clínica Vida', 'Silvana Modas', 'Escritório Centro'];
 
 // Gerador pseudoaleatório com semente fixa: os dados de exemplo saem sempre iguais.
 function aleatorio(semente) {
@@ -28,46 +29,62 @@ function aleatorio(semente) {
   return () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; };
 }
 
+const somarDia = (iso) => hojeISO(new Date(deISO(iso).getTime() + 86400000));
+
 function gerarDados() {
-  const rnd = aleatorio(42);
+  const rnd = aleatorio(7);
   const hoje = hojeISO();
   const viagens = [];
   const abastecimentos = [];
-  let km = 48210;
-  let local = 'Escritório';
+  let km = 41250;
   let id = 1;
   let kmUltimoAbast = null;
+  let preco = 6.19;
+  const KML = 11.2;
+  const idaVolta = { Casa: 18 };
+  let pessoal = 0; // km rodados no fim de semana: entram como uso pessoal na próxima viagem
 
-  // Do dia 1 do mês passado até ontem
-  for (let d = inicioMes(somarMeses(anoMes(hoje), -1)); d < hoje; d = hojeISO(new Date(deISO(d).getTime() + 86400000))) {
+  const viagem = (d, de, para, rodado, estac = 0) => {
+    const kmIni = km;
+    km += rodado;
+    viagens.push({
+      id: `v${id++}`, data: d, de, para, kmIni, kmFim: km, km: rodado, kmPessoal: 0,
+      kml: KML, precoLitro: preco, custoComb: custoCombustivel(rodado, KML, preco), estacionamento: estac,
+    });
+    viagens.at(-1).kmPessoal = pessoal;
+    pessoal = 0;
+  };
+
+  // Três meses para trás até ontem: casa → empresa → (cliente) → casa nos dias úteis.
+  for (let d = inicioMes(somarMeses(anoMes(hoje), -3)); d < hoje; d = somarDia(d)) {
     const dia = deISO(d).getDay();
-    if (dia === 0 || dia === 6) { km += Math.round(rnd() * 30); continue; } // fim de semana: uso pessoal
-    if (rnd() < 0.18) continue; // dia sem viagem
+    if (dia === 0 || dia === 6) { const p = Math.round(rnd() * 25); km += p; pessoal += p; continue; } // fim de semana: uso pessoal
+    if (rnd() < 0.1) continue; // folga
 
-    if (rnd() < 0.3) {
-      const preco = 5.99 + Math.round(rnd() * 40) / 100;
-      // Litros coerentes com ~12 km/l desde o último abastecimento (tanque cheio)
-      const litros = kmUltimoAbast ? Math.round(((km - kmUltimoAbast) / 12) * (0.95 + rnd() * 0.1) * 10) / 10 : 35;
+    if (kmUltimoAbast == null || km - kmUltimoAbast > 260) {
+      preco = Math.round((6.1 + rnd() * 0.3) * 100) / 100;
+      const litros = kmUltimoAbast ? Math.round(((km - kmUltimoAbast) / KML) * 100) / 100 : 38;
       kmUltimoAbast = km;
       abastecimentos.push({ id: `a${id++}`, data: d, kmPainel: km, litros, precoLitro: preco, valor: Math.round(litros * preco * 100) / 100, combustivel: 'Gasolina' });
     }
-    const n = 1 + Math.floor(rnd() * 3);
-    for (let i = 0; i < n; i++) {
-      let para = LUGARES[Math.floor(rnd() * LUGARES.length)];
-      if (para === local) para = local === 'Escritório' ? 'Cliente Alfa' : 'Escritório';
-      const kmIni = km;
-      const rodado = 6 + Math.round(rnd() * 34);
-      km += rodado;
-      const preco = abastecimentos.at(-1)?.precoLitro ?? 6.19;
-      const estac = rnd() < 0.15 ? [8, 10, 12, 15][Math.floor(rnd() * 4)] : 0;
-      viagens.push({
-        id: `v${id++}`, data: d, de: local, para, kmIni, kmFim: km, km: rodado, kmPessoal: 0,
-        kml: 12, precoLitro: preco, custoComb: custoCombustivel(rodado, 12, preco), estacionamento: estac,
-      });
-      local = para;
+    viagem(d, 'Casa', 'Empresa', idaVolta.Casa + Math.round(rnd()));
+    if (rnd() < 0.4) {
+      const cliente = CLIENTES[Math.floor(rnd() * CLIENTES.length)];
+      viagem(d, 'Empresa', cliente, 12 + Math.round(rnd() * 22), rnd() < 0.6 ? [8, 10, 12][Math.floor(rnd() * 3)] : 0);
+      viagem(d, cliente, 'Casa', 15 + Math.round(rnd() * 16));
+    } else {
+      viagem(d, 'Empresa', 'Casa', idaVolta.Casa + Math.round(rnd()));
     }
   }
-  return { perfil: { ...PERFIL_DEMO, pagoAte: new Date(Date.now() + 20 * 86400000).toISOString() }, viagens, abastecimentos };
+
+  // Relatórios dos meses anteriores já enviados.
+  const enviados = {};
+  for (let i = 1; i <= 3; i++) {
+    const am = somarMeses(anoMes(hoje), -i);
+    const entrega = `${somarMeses(am, 1)}-0${Math.min(4, 2 + i)}`;
+    if (entrega <= hoje) enviados[am] = entrega;
+  }
+  return { perfil: { ...PERFIL_DEMO, enviados, pagoAte: new Date(Date.now() + 20 * 86400000).toISOString() }, viagens, abastecimentos };
 }
 
 function ler() {
@@ -104,6 +121,13 @@ export const viagensEntre = async (_uid, ini, fim) => ler().viagens.filter((v) =
 export const viagensDoMes = (uid, am) => viagensEntre(uid, inicioMes(am), fimMes(am));
 export const ultimasViagens = async (_uid, n = 5) => [...ler().viagens].sort(porData).reverse().slice(0, n);
 export const lugaresUsados = async () => [...new Set(ler().viagens.flatMap((v) => [v.para, v.de]))].filter(Boolean);
+export async function lugares() {
+  const mapa = new Map();
+  [...ler().viagens].sort(porData).reverse().forEach((v) => { for (const n of [v.para, v.de]) if (n && !mapa.has(n)) mapa.set(n, v.data); });
+  return [...mapa].map(([nome, ultima]) => ({ nome, ultima }));
+}
+export const excluirViagem = (_uid, id) => alterar((d) => { d.viagens = d.viagens.filter((v) => v.id !== id); });
+export const excluirAbastecimento = (_uid, id) => alterar((d) => { d.abastecimentos = d.abastecimentos.filter((a) => a.id !== id); });
 
 // ---- Abastecimentos ----
 export function salvarAbastecimento(_uid, abast) {

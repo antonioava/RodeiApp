@@ -1,66 +1,87 @@
 // Partes compartilhadas entre "Chegada" e "Viagem de outro dia".
 import api, { perfil } from '../data/api.js';
 import { parametrosVigentes, kmRodados, litrosGastos, custoCombustivel, totalViagem } from '../lib/calc.js';
-import { lerNumero, reais, km as fmtKm, litros as fmtLitros } from '../lib/formato.js';
-import { campoFoto, icone } from '../lib/ui.js';
+import { lerNumero, reais, litros as fmtLitros, kml as fmtKml } from '../lib/formato.js';
+import { icone, ligarFoto } from '../lib/ui.js';
 
 export async function parametros(uid) {
-  return parametrosVigentes(perfil(), await api.ultimosAbastecimentos(uid, 10));
+  const abast = await api.ultimosAbastecimentos(uid, 10);
+  return { ...parametrosVigentes(perfil(), abast), combustivel: (abast[0]?.combustivel || 'gasolina').toLowerCase() };
+}
+
+/** Lê km digitado com ou sem ponto de milhar ("45.651" ou "45651"). */
+export const lerKm = (t) => lerNumero(String(t ?? '').replace(/\./g, ''));
+export const fmtKmNum = (n) => (n == null ? '' : Number(n).toLocaleString('pt-BR'));
+
+export function htmlCalculo(params) {
+  return `<section class="calculo">
+    <div class="calculo__grade">
+      <div><strong id="c-km">— km</strong><span>rodados</span></div>
+      <div><strong id="c-l">— L</strong><span>de combustível</span></div>
+      <div><strong class="verde" id="c-r">R$ —</strong><span>custo</span></div>
+    </div>
+    <p>Seu carro faz ${fmtKml(params.kml)} · ${params.combustivel} a ${reais(params.precoLitro)}</p>
+  </section>`;
 }
 
 export function htmlEstacionamento() {
-  const foto = campoFoto('foto-estac', 'Foto do cupom (opcional)');
+  return `<section class="card">
+    <label class="opcional__topo"><span class="opcional__ic">${icone('estacionamento')}</span>
+      <div><strong>Estacionamento</strong><span>Opcional</span></div>
+      <input type="checkbox" class="interruptor" id="tem-estac" aria-label="Teve estacionamento"></label>
+    <div class="opcional__corpo" id="estac" hidden>
+      <label class="caixa"><span>Valor</span><input id="valor-estac" inputmode="decimal" placeholder="R$ 0,00"></label>
+      <label class="cupom-tile" id="cupom-estac"><input type="file" accept="image/*" capture="environment" id="foto-estac">
+        <span class="selo">${icone('camera')} Cupom</span></label>
+    </div>
+  </section>`;
+}
+
+export function ligarEstacionamento(view, aoMudar) {
+  const chk = view.querySelector('#tem-estac');
+  const valor = view.querySelector('#valor-estac');
+  chk.addEventListener('change', () => { view.querySelector('#estac').hidden = !chk.checked; if (chk.checked) valor.focus(); aoMudar(); });
+  valor.addEventListener('input', aoMudar);
+  valor.addEventListener('blur', () => { const v = lerNumero(valor.value.replace(/[^\d,.]/g, '')); if (v) valor.value = reais(v); });
+  const tile = view.querySelector('#cupom-estac');
+  const arquivo = ligarFoto(view.querySelector('#foto-estac'), (url) => {
+    tile.classList.add('tem');
+    tile.querySelector('img')?.remove();
+    tile.insertAdjacentHTML('afterbegin', `<img src="${url}" alt="">`);
+    tile.querySelector('.selo').innerHTML = `${icone('check')} Cupom`;
+  });
   return {
-    html: `<div class="card">
-      <label class="interruptor" style="padding:0"><span class="dica" style="color:var(--cor-texto)">${icone('estacionamento')}<span><strong>Teve estacionamento?</strong><br><span class="sub">Opcional, com foto do cupom</span></span></span><input type="checkbox" id="tem-estac"></label>
-      <div id="estac" hidden style="margin-top:16px;padding-top:16px;border-top:1px solid var(--cor-borda)">
-        <label class="campo"><span>Valor do estacionamento (R$)</span><input id="valor-estac" inputmode="decimal" placeholder="0,00"></label>
-        ${foto.html}
-      </div></div>`,
-    ligar(view, aoMudar) {
-      const chk = view.querySelector('#tem-estac');
-      chk.addEventListener('change', () => { view.querySelector('#estac').hidden = !chk.checked; aoMudar(); });
-      view.querySelector('#valor-estac').addEventListener('input', aoMudar);
-      const arquivo = foto.ligar(view);
-      return {
-        valor: () => (chk.checked ? lerNumero(view.querySelector('#valor-estac').value) || 0 : 0),
-        arquivo: () => (chk.checked ? arquivo() : null),
-      };
-    },
+    valor: () => (chk.checked ? lerNumero(valor.value.replace(/[^\d,.]/g, '')) || 0 : 0),
+    arquivo: () => (chk.checked ? arquivo() : null),
   };
 }
 
-export const htmlResultado = () => `<div class="resultado resultado--vazio" id="resultado">
-  <p id="res-rotulo">Digite os km para ver quanto essa viagem vai te render.</p><div class="valor-destaque" id="res-valor" hidden></div><small id="res-detalhe"></small></div>`;
-
-/** Calcula e mostra o resultado. Retorna os números da viagem ou null se incompleta. */
+/** Atualiza o painel de cálculo e o "vai te render". Retorna os números ou null se incompleto. */
 export function calcular(view, { kmIni, kmFim, estacionamento }, { kml, precoLitro }) {
-  const box = view.querySelector('#resultado');
+  const info = view.querySelector('#rodape-info');
+  const set = (id, t) => { view.querySelector(id).textContent = t; };
   let km;
-  const vazio = () => {
-    box.classList.add('resultado--vazio');
-    view.querySelector('#res-rotulo').textContent = 'Digite os km para ver quanto essa viagem vai te render.';
-    view.querySelector('#res-valor').hidden = true;
-    view.querySelector('#res-detalhe').textContent = '';
+  try { km = kmRodados(kmIni, kmFim); } catch { km = null; }
+  if (km == null || !(kmFim > 0) || !(kmIni > 0)) {
+    set('#c-km', '— km'); set('#c-l', '— L'); set('#c-r', 'R$ —');
+    info.hidden = true;
     return null;
-  };
-  try { km = kmRodados(kmIni, kmFim); } catch { return vazio(); }
-  if (!(kmFim > 0)) return vazio();
+  }
   const custoComb = custoCombustivel(km, kml, precoLitro);
   const total = totalViagem(custoComb, estacionamento);
-  box.classList.remove('resultado--vazio');
-  view.querySelector('#res-rotulo').textContent = 'Essa viagem vai te render';
-  view.querySelector('#res-valor').hidden = false;
-  view.querySelector('#res-valor').textContent = reais(total);
-  view.querySelector('#res-detalhe').textContent =
-    `${fmtKm(km)} · ${fmtLitros(litrosGastos(km, kml))} a ${reais(precoLitro)}/L${estacionamento ? ` + ${reais(estacionamento)} de estacionamento` : ''}`;
+  set('#c-km', `${km.toLocaleString('pt-BR')} km`);
+  set('#c-l', fmtLitros(litrosGastos(km, kml)));
+  set('#c-r', reais(custoComb));
+  info.hidden = false;
+  info.innerHTML = `Essa viagem vai te render <strong>${reais(total)}</strong>`;
   return { km, kml, precoLitro, custoComb, estacionamento, total };
 }
 
 export function telaComemoracao(view, total, texto = 'Viagem registrada!') {
-  view.innerHTML = `<div class="festa"><div class="festa__icone">${icone('trofeu')}</div><h1>${texto}</h1>
-    <p class="sub">Essa viagem vai te render</p><div class="valor-destaque">${reais(total)}</div>
-    <div class="botoes" style="margin-top:28px"><a class="btn" href="#/inicio">${icone('inicio')} Ir para o início</a>
-    <a class="btn btn--secundario" href="#/viagem">${icone('carro')} Nova viagem</a></div></div>`;
+  document.body.classList.remove('modo-form');
+  view.innerHTML = `<div class="festa"><div class="festa__ic">${icone('trofeu')}</div><h1>${texto}</h1>
+    <p class="sub">Essa viagem vai te render</p><div class="resumo-card__valor">${reais(total)}</div>
+    <a class="btn" href="#/inicio">${icone('inicio')} Ir para o início</a>
+    <a class="btn btn--claro" href="#/viagem">${icone('carro')} Nova viagem</a></div>`;
   window.scrollTo(0, 0);
 }

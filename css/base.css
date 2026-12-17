@@ -8,42 +8,37 @@ html, body {
   min-height: 100%;
   font-family: var(--fonte);
   font-feature-settings: "cv11", "ss01";
-  color: var(--cor-texto);
-  background: var(--cor-fundo);
+  color: var(--texto);
+  background: var(--fundo);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
 
 /* iOS: evita zoom ao focar campos (fonte >= 16px) */
-input, select, textarea, button { font: inherit; font-size: 16px; }
+input, select, textarea, button { font: inherit; font-size: 16px; color: inherit; }
+button { cursor: pointer; }
 
-a { color: var(--cor-primaria); }
-:focus-visible { outline: 3px solid rgba(245, 166, 35, .7); outline-offset: 2px; }
+a { color: var(--verde); }
+:focus-visible { outline: 3px solid rgba(232, 150, 46, .6); outline-offset: 2px; }
 
-h1, h2, h3 { margin: 0 0 var(--espaco); line-height: 1.2; letter-spacing: -.01em; }
+h1, h2, h3 { margin: 0; line-height: 1.2; letter-spacing: -.02em; }
+p { margin: 0; }
 
-/* Ícones SVG */
-.ic { width: 1.25em; height: 1.25em; flex: none; vertical-align: -0.25em; }
+.ic { width: 1.25em; height: 1.25em; flex: none; }
 
-/* ---------- Estrutura geral ---------- */
 .app {
   min-height: 100vh;
   padding-top: var(--safe-top);
-  padding-bottom: calc(var(--altura-tabbar) + var(--safe-bottom) + 12px);
+  padding-bottom: calc(var(--altura-tabbar) + var(--safe-bottom) + 16px);
 }
 .app--sem-menu { padding-bottom: 0; }
+body.modo-form .app { padding-bottom: calc(110px + var(--safe-bottom)); }
 
-.view {
-  max-width: 600px;
-  margin: 0 auto;
-  padding: 14px var(--espaco-pagina) 24px;
-}
-
-.loading { text-align: center; color: var(--cor-texto-suave); margin-top: 40vh; }
+.view { max-width: 560px; margin: 0 auto; padding: 18px var(--pagina) 24px; }
+.loading { text-align: center; color: var(--texto-suave); margin-top: 40vh; }
 
 @media (min-width: 960px) {
-  .app { padding-top: 0; padding-bottom: 0; padding-left: var(--largura-menu); }
-  .app--sem-menu { padding-left: 0; }
-  .view { max-width: 1180px; padding: 36px var(--espaco-pagina) 56px; }
-  .view--estreita { max-width: 760px; }
+  .app, body.modo-form .app { padding: 0 0 0 var(--largura-menu); }
+  .app--sem-menu { padding-left: 0 !important; }
+  .view { max-width: 1160px; padding: 40px var(--pagina) 56px; }
 }

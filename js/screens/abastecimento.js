@@ -1,93 +1,120 @@
 import api from '../data/api.js';
 import { completarAbastecimento, consumoMedio } from '../lib/calc.js';
 import { hojeISO, anoMes, paraBR } from '../lib/datas.js';
-import { lerNumero, reais, litros as fmtLitros, kml as fmtKml, km as fmtKm } from '../lib/formato.js';
-import { esc, toast, topo, campoFoto, icone } from '../lib/ui.js';
+import { lerNumero, reais, litros as fmtLitros, kml as fmtKml } from '../lib/formato.js';
+import { esc, toast, topo, icone, modoFormulario, rodapeAcao, ligarFoto, quando } from '../lib/ui.js';
 import { bloqueada, htmlBloqueio } from './nova-viagem.js';
+import { lerKm, fmtKmNum } from './viagem-comum.js';
 
-const COMBUSTIVEIS = ['Gasolina', 'Etanol', 'Diesel', 'GNV'];
-const fmt = (n, casas) => (n == null ? '' : n.toFixed(casas).replace('.', ','));
+const COMBUSTIVEIS = ['Gasolina', 'Etanol', 'Diesel'];
+const num = (n, c = 2) => (n == null ? '' : Number(n).toLocaleString('pt-BR', { minimumFractionDigits: c, maximumFractionDigits: c }));
+const ler = (t) => lerNumero(String(t ?? '').replace(/[^\d,.]/g, ''));
 
 export default async function abastecimento(view, { uid }) {
   const [recentes, doMes, { ultimoKm }] = await Promise.all([
     api.ultimosAbastecimentos(uid, 10), api.abastecimentosDoMes(uid, anoMes(hojeISO())), api.ultimoRegistro(uid),
   ]);
   const media = consumoMedio(recentes);
-  const ultimoComb = recentes[0]?.combustivel || 'Gasolina';
-  const foto = campoFoto('foto-cupom', 'Foto do cupom (comprovante)');
+  let combustivel = recentes[0]?.combustivel || 'Gasolina';
 
   const lista = doMes.length
-    ? `<ul class="lista">${doMes.map((a) => `<li><div class="lista__ic lista__ic--ambar">${icone('abastecer')}</div>
-        <div class="lista__corpo"><div class="t">${paraBR(a.data)} · ${esc(a.combustivel)}</div>
-        <div class="s">${fmtLitros(a.litros)} a ${reais(a.precoLitro)} · ${fmtKm(a.kmPainel)}</div></div><div class="v">${reais(a.valor)}</div></li>`).join('')}</ul>`
+    ? `<ul class="lista">${[...doMes].reverse().map((a) => `<li><span class="lista__ic lista__ic--ambar">${icone('abastecer')}</span>
+        <div class="lista__corpo"><div class="lista__t">${quando(a.data)} · ${esc(a.combustivel)}</div>
+        <div class="lista__s">${fmtLitros(a.litros)} a ${reais(a.precoLitro)} · ${fmtKmNum(a.kmPainel)} km</div></div>
+        <span class="lista__v lista__v--escuro">${reais(a.valor)}</span></li>`).join('')}</ul>`
     : '<p class="vazio">Nenhum abastecimento neste mês.</p>';
+  const cardLista = `<section class="card"><div class="card__cabeca"><h2>Abastecimentos do mês</h2></div>${lista}</section>`;
 
-  view.innerHTML = `${topo('Abastecimento', '', 'O preço do litro do último abastecimento entra no cálculo das viagens.')}
-    <div class="layout">
-      <div class="layout__principal">
-        ${bloqueada() ? htmlBloqueio() : `
-        <form id="f" class="card" autocomplete="off">
-          <h2>${icone('mais')} Novo abastecimento</h2>
-          <p class="sub" style="margin:-6px 0 16px">Preencha dois dos três primeiros campos e o app calcula o outro.</p>
-          <label class="campo"><span>Valor pago (R$)</span><input name="valor" inputmode="decimal" placeholder="0,00"></label>
-          <div class="grade-2">
-            <label class="campo"><span>Preço do litro</span><input name="precoLitro" inputmode="decimal" placeholder="0,00"></label>
-            <label class="campo"><span>Litros</span><input name="litros" inputmode="decimal" placeholder="0,00"></label>
-          </div>
-          <label class="campo"><span>Km do painel</span><input name="kmPainel" inputmode="numeric" pattern="[0-9]*" value="${ultimoKm ?? ''}" required>
-            <small>${ultimoKm ? `Último km registrado: ${fmtKm(ultimoKm)}` : ''}</small></label>
-          <div class="grade-2">
-            <label class="campo"><span>Combustível</span><select name="combustivel">${COMBUSTIVEIS.map((c) => `<option ${c === ultimoComb ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
-            <label class="campo"><span>Data</span><input name="data" type="date" value="${hojeISO()}" max="${hojeISO()}"></label>
-          </div>
-          ${foto.html}
-          <button class="btn" type="submit">${icone('abastecer')} Salvar abastecimento</button>
-        </form>`}
-      </div>
-      <aside class="layout__lado layout__lado--topo">
-        <div class="card"><div class="resumo">
-          <div><span>${icone('painel')}Consumo médio</span><strong>${fmtKml(media)}</strong></div>
-          <div><span>${icone('abastecer')}Último preço</span><strong>${recentes[0] ? reais(recentes[0].precoLitro) : '—'}</strong></div></div>
-          ${media ? '' : '<p class="sub" style="margin:12px 0 0">O consumo médio aparece a partir de 2 abastecimentos. Até lá, o app usa o consumo padrão dos Ajustes.</p>'}
+  if (bloqueada()) { view.innerHTML = topo('Abastecimento', 'inicio') + htmlBloqueio() + cardLista; return; }
+  modoFormulario(true);
+
+  view.innerHTML = `${topo('Abastecimento', 'inicio')}
+    <form id="f" autocomplete="off" class="colunas">
+      <div>
+        <label class="cupom-hero" id="cupom">
+          <span class="cupom-hero__papel"><i></i><i style="width:90%"></i><i style="width:80%"></i><i style="width:85%"></i><i style="width:70%"></i><i style="width:88%"></i><i></i></span>
+          <span class="selo" id="selo-cupom">${icone('camera')} Tirar foto do cupom</span>
+          <span class="cupom-hero__cam">${icone('camera')}</span>
+          <input type="file" accept="image/*" capture="environment" id="foto">
+        </label>
+        <div class="caixas">
+          <label class="caixa caixa--grande" data-campo="valor"><span>Valor pago</span><input name="valor" inputmode="decimal" placeholder="R$ 0,00"></label>
+          <label class="caixa caixa--grande" data-campo="litros"><span>Litros</span><div class="caixa__linha"><input name="litros" inputmode="decimal" placeholder="0,00"><small class="caixa__auto" hidden>auto</small></div></label>
+          <label class="caixa"><span>KM do painel</span><input name="kmPainel" inputmode="numeric" pattern="[0-9.]*" value="${fmtKmNum(ultimoKm)}" placeholder="0"></label>
+          <label class="caixa" data-campo="precoLitro"><span>Preço do litro</span><div class="caixa__linha"><input name="precoLitro" inputmode="decimal" placeholder="R$ 0,00"><small class="caixa__auto" hidden>auto</small></div></label>
         </div>
-        <section class="card so-pc"><h2>Abastecimentos do mês</h2>${lista}</section>
-      </aside>
-      <section class="card so-celular"><h2>Abastecimentos do mês</h2>${lista}</section>
-    </div>`;
+        <p class="rotulo">Combustível</p>
+        <div class="chips" id="combustiveis">${COMBUSTIVEIS.map((c) => `<button type="button" class="chip${c === combustivel ? ' chip--ativo' : ''}" data-comb="${c}">${c}</button>`).join('')}</div>
+        <div class="caixas">
+          <label class="caixa"><span>Data</span><input name="data" type="date" value="${hojeISO()}" max="${hojeISO()}"></label>
+        </div>
+        <section class="card info"><span class="info__ic">${icone('painel')}</span>
+          <div>${media ? `<strong>Seu carro tá fazendo ${fmtKml(media)}</strong><p class="sub">O app usa essa média pra calcular o custo de cada viagem.</p>`
+            : '<strong>Consumo médio em breve</strong><p class="sub">Aparece a partir de 2 abastecimentos. Até lá, o app usa o consumo dos Ajustes.</p>'}</div></section>
+      </div>
+      <div class="lateral">
+        <div class="so-pc">${cardLista}</div>
+        ${rodapeAcao(`<button class="btn" type="submit">${icone('check')} Salvar abastecimento</button>`)}
+      </div>
+    </form>
+    <div class="so-celular">${cardLista}</div>`;
 
   const f = view.querySelector('#f');
-  if (!f) return;
-  const arquivo = foto.ligar(view);
+  const cupom = view.querySelector('#cupom');
+  const arquivo = ligarFoto(view.querySelector('#foto'), (url) => {
+    cupom.querySelector('img')?.remove();
+    cupom.insertAdjacentHTML('afterbegin', `<img src="${url}" alt="">`);
+    view.querySelector('#selo-cupom').innerHTML = `${icone('check')} Foto do cupom anexada`;
+  });
 
-  // Guarda a ordem em que ela mexeu nos campos; o calculado é o que ficou mais tempo sem mexer.
-  const campos = ['valor', 'precoLitro', 'litros'];
+  view.querySelector('#combustiveis').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-comb]');
+    if (!b) return;
+    combustivel = b.dataset.comb;
+    view.querySelectorAll('[data-comb]').forEach((x) => x.classList.toggle('chip--ativo', x === b));
+  });
+
+  // Ela preenche dois de (valor, litros, preço) e o app calcula o que ficou mais tempo sem mexer.
+  const campos = ['valor', 'litros', 'precoLitro'];
   let ordem = [];
   let calculado = null;
+  const marcarAuto = () => campos.forEach((c) => {
+    const caixa = view.querySelector(`[data-campo="${c}"]`);
+    caixa.classList.toggle('caixa--auto', c === calculado);
+    const tag = caixa.querySelector('.caixa__auto');
+    if (tag) tag.hidden = c !== calculado;
+  });
   const recalcular = (origem) => {
     if (calculado === origem) calculado = null;
     ordem = [origem, ...ordem.filter((c) => c !== origem)];
-    const preenchidos = ordem.filter((c) => lerNumero(f[c].value) > 0 && c !== calculado).slice(0, 2);
-    if (preenchidos.length < 2) return;
-    const alvo = campos.find((c) => !preenchidos.includes(c));
-    const entrada = Object.fromEntries(preenchidos.map((c) => [c, lerNumero(f[c].value)]));
-    const r = completarAbastecimento(entrada);
-    f[alvo].value = fmt(r[alvo], alvo === 'valor' ? 2 : alvo === 'precoLitro' ? 2 : 2);
-    calculado = alvo;
+    const preenchidos = ordem.filter((c) => ler(f[c].value) > 0 && c !== calculado).slice(0, 2);
+    if (preenchidos.length === 2) {
+      const alvo = campos.find((c) => !preenchidos.includes(c));
+      const r = completarAbastecimento(Object.fromEntries(preenchidos.map((c) => [c, ler(f[c].value)])));
+      f[alvo].value = alvo === 'litros' ? num(r.litros) : reais(r[alvo]);
+      calculado = alvo;
+    }
+    marcarAuto();
   };
-  campos.forEach((c) => f[c].addEventListener('input', () => recalcular(c)));
+  campos.forEach((c) => {
+    f[c].addEventListener('input', () => recalcular(c));
+    f[c].addEventListener('blur', () => { const v = ler(f[c].value); if (v) f[c].value = c === 'litros' ? num(v) : reais(v); });
+  });
+  f.kmPainel.addEventListener('blur', () => { const v = lerKm(f.kmPainel.value); if (v) f.kmPainel.value = fmtKmNum(v); });
 
   f.addEventListener('submit', (e) => {
     e.preventDefault();
     let a;
     try {
-      a = completarAbastecimento({ valor: lerNumero(f.valor.value), precoLitro: lerNumero(f.precoLitro.value), litros: lerNumero(f.litros.value) });
+      a = completarAbastecimento({ valor: ler(f.valor.value), precoLitro: ler(f.precoLitro.value), litros: ler(f.litros.value) });
     } catch (err) { toast(err.message); return; }
-    const kmPainel = lerNumero(f.kmPainel.value);
+    const kmPainel = lerKm(f.kmPainel.value);
     if (!(kmPainel > 0)) { toast('Digite o km do painel.'); return; }
-    const id = api.salvarAbastecimento(uid, { ...a, kmPainel, combustivel: f.combustivel.value, data: f.data.value || hojeISO(), fotoCupom: null });
+    const data = f.data.value || hojeISO();
+    const id = api.salvarAbastecimento(uid, { ...a, kmPainel, combustivel, data, fotoCupom: null });
     const img = arquivo();
     if (img) api.anexarFoto(uid, 'abastecimentos', id, 'fotoCupom', img);
-    toast(`Abastecimento de ${reais(a.valor)} salvo!`);
-    setTimeout(() => abastecimento(view, { uid }), 300);
+    toast(`Abastecimento de ${reais(a.valor)} salvo${data !== hojeISO() ? ` em ${paraBR(data)}` : ''}!`);
+    location.hash = '#/inicio';
   });
 }

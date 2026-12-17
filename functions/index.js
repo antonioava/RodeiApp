@@ -90,3 +90,22 @@ export const lembretesDiarios = onSchedule(
     }
   }
 );
+
+// Lembrete diário às 18h, em dias úteis, para quem ligou "Lembrete diário" nos Ajustes.
+export const lembreteFimDoDia = onSchedule(
+  { schedule: 'every day 18:00', timeZone: FUSO, region: 'southamerica-east1' },
+  async () => {
+    const hoje = hojeBR();
+    if (!ehDiaUtil(hoje)) return;
+    const usuarias = await db.collection('users').where('lembretes.diario', '==', true).get();
+    for (const doc of usuarias.docs) {
+      const tokens = doc.data().fcmTokens || [];
+      if (!tokens.length) continue;
+      try {
+        await enviar(doc.id, tokens, { titulo: 'Anotou o km de hoje?', corpo: 'Leva 10 segundos e garante seu reembolso no fim do mês.', link: './#/viagem' });
+      } catch (e) {
+        logger.error('Falha no lembrete diário', { uid: doc.id, erro: e.message });
+      }
+    }
+  }
+);

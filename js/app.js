@@ -9,6 +9,7 @@ import chegada from './screens/chegada.js';
 import viagemOutroDia from './screens/viagem-outro-dia.js';
 import abastecimento from './screens/abastecimento.js';
 import relatorio from './screens/relatorio.js';
+import viagens from './screens/viagens.js';
 import ajustes from './screens/ajustes.js';
 
 const view = document.getElementById('view');
@@ -29,7 +30,7 @@ window.addEventListener('offline', atualizarOnline);
 atualizarOnline();
 
 Object.entries({
-  inicio, viagem: novaViagem, chegada, 'outro-dia': viagemOutroDia, abastecimento, relatorio, ajustes,
+  inicio, viagens, viagem: novaViagem, chegada, 'outro-dia': viagemOutroDia, abastecimento, relatorio, ajustes,
 }).forEach(([nome, tela]) => router.definirRota(nome, tela));
 
 let roteadorIniciado = false;

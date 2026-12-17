@@ -1,48 +1,52 @@
-/* Tokens de design do Rodei: verde-escuro com destaque âmbar, fonte Inter. */
+/* Tokens de design do Rodei (seguem as telas aprovadas): verde-escuro, destaque âmbar, fonte Inter. */
 :root {
-  --cor-primaria: #0D5A46;
-  --cor-primaria-forte: #0A4A39;
-  --cor-primaria-escura: #073528;
-  --cor-primaria-media: #127A61;
-  --cor-primaria-clara: #E7F2EE;
-  --cor-primaria-clara-2: #D3E8E0;
+  --verde: #0D5A46;
+  --verde-forte: #0B4A3A;
+  --verde-escuro: #073528;
+  --verde-acao: #17805F;
+  --verde-zap: #1F8A5B;
+  --verde-claro: #E3EFE9;
+  --verde-claro-2: #D2E6DC;
+  --verde-check: #3DD39A;
 
-  --cor-destaque: #F5A623;
-  --cor-destaque-forte: #E08F0B;
-  --cor-destaque-texto: #3A2600;
-  --cor-destaque-clara: #FFF4DE;
+  --ambar: #E8962E;
+  --ambar-forte: #CF7F18;
+  --ambar-claro: #FBEBD3;
+  --ambar-texto: #6B4206;
+  --trofeu: #F2B23A;
 
-  --cor-texto: #15211C;
-  --cor-texto-suave: #5A6B64;
-  --cor-texto-fraco: #8A9993;
-  --cor-fundo: #F3F6F5;
-  --cor-superficie: #FFFFFF;
-  --cor-borda: #E1E8E5;
-  --cor-borda-forte: #CBD6D1;
-  --cor-erro: #C0392B;
-  --cor-erro-clara: #FDECEA;
+  --azul-claro: #E5EEFA;
+  --azul: #2F5EA8;
+
+  --texto: #14201B;
+  --texto-suave: #6B746F;
+  --texto-fraco: #9AA29E;
+  --fundo: #F2F1EC;
+  --superficie: #FFFFFF;
+  --superficie-2: #F2F1EC;
+  --borda: #E7E4DC;
+  --borda-forte: #D6D2C8;
+  --erro: #C0392B;
+  --erro-claro: #FCEAE7;
 
   --fonte: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
-  --raio-p: 10px;
-  --raio: 14px;
-  --raio-grande: 20px;
-  --raio-xl: 28px;
-  --espaco: 16px;
-  --espaco-pagina: 18px;
-  --altura-botao: 56px;   /* botões grandes */
-  --altura-campo: 54px;
-  --altura-tabbar: 68px;
+  --raio-p: 12px;
+  --raio: 16px;
+  --raio-g: 22px;
+  --pagina: 20px;
+  --altura-botao: 58px;
+  --altura-tabbar: 72px;
   --largura-menu: 256px;
 
-  --sombra-1: 0 1px 2px rgba(10, 40, 32, .05), 0 1px 1px rgba(10, 40, 32, .03);
-  --sombra-2: 0 1px 2px rgba(10, 40, 32, .05), 0 8px 24px -6px rgba(10, 40, 32, .08);
-  --sombra-3: 0 12px 32px -8px rgba(7, 53, 40, .35);
+  --sombra: 0 1px 2px rgba(20, 32, 27, .04);
+  --sombra-2: 0 10px 30px -12px rgba(20, 32, 27, .18);
+  --sombra-verde: 0 14px 28px -14px rgba(13, 90, 70, .55);
 
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 @media (min-width: 960px) {
-  :root { --espaco-pagina: 40px; --espaco: 20px; }
+  :root { --pagina: 40px; }
 }

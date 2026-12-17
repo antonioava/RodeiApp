@@ -31,7 +31,7 @@ service cloud.firestore {
       return request.resource.data.keys().hasOnly([
         'nome', 'carro', 'kmlPadrao', 'precoPadrao', 'tituloRelatorio', 'diaEntrega',
         'enviarPara', 'lembretes', 'favoritos', 'viagemEmAndamento', 'fcmTokens',
-        'criadoEm', 'pagoAte'
+        'criadoEm', 'pagoAte', 'enviados'
       ]);
     }
 
