@@ -3,7 +3,7 @@ import { resumoMes } from '../lib/calc.js';
 import { hojeISO, anoMes, somarMeses, nomeMes, dataEntrega, semanaDe, paraBR, deISO, inicioMes } from '../lib/datas.js';
 import { reais, km } from '../lib/formato.js';
 import { situacaoAssinatura } from '../lib/assinatura.js';
-import { esc, icone, quando } from '../lib/ui.js';
+import { esc, icone, quando, folha } from '../lib/ui.js';
 
 const LETRAS = ['S', 'T', 'Q', 'Q', 'S'];
 const somarDias = (iso, n) => hojeISO(new Date(deISO(iso).getTime() + n * 86400000));
@@ -70,7 +70,8 @@ export default async function inicio(view, { uid }) {
     : '<p class="vazio">Nenhuma viagem ainda. Toque em <strong>Nova viagem</strong> para começar.</p>';
 
   view.innerHTML = `
-    ${modoDemo() ? '<span class="faixa-demo">Demonstração com dados de exemplo</span>' : ''}
+    ${modoDemo() ? (p.zerado ? '<span class="faixa-demo">Demonstração com seus dados, salvos só neste aparelho</span>'
+      : '<span class="faixa-demo">Demonstração com dados de exemplo · <button type="button" class="faixa-demo__btn" id="zerar-demo">Zerar e testar com meus dados</button></span>') : ''}
     <header class="saudacao">
       <div><p>${dataLonga}</p><h1>${saudacao()}${primeiroNome ? `, ${esc(primeiroNome)}` : ''}</h1></div>
       <a class="btn-quadrado" href="#/ajustes" aria-label="Lembretes">${icone('sino')}${diasEntrega <= 3 ? '<span class="btn-quadrado__ponto"></span>' : ''}</a>
@@ -106,6 +107,14 @@ export default async function inicio(view, { uid }) {
         <div class="acoes">${acoes(andamento)}</div>
       </aside>
     </div>`;
+
+  view.querySelector('#zerar-demo')?.addEventListener('click', async () => {
+    const ok = await folha({ titulo: 'Zerar tudo?', sub: 'Apaga as viagens, abastecimentos e dados de exemplo para você testar com os seus. Fica só neste aparelho. Depois confira seu nome e carro em Ajustes.', ok: 'Zerar tudo', perigo: true });
+    if (!ok) return;
+    const { zerarDemo } = await import('../data/demo.js');
+    zerarDemo();
+    location.reload();
+  });
 }
 
 const acoes = (andamento) => `

@@ -51,7 +51,8 @@ export default function ajustes(view, { uid, sair }) {
         </div><p class="sub" style="margin:8px 4px 0">Consumo e preço padrão valem até você registrar abastecimentos.</p></div>
 
         <div class="secao"><p class="rotulo">Conta</p><div class="linhas">
-          ${modoDemo() ? `<button type="button" class="linha" id="reiniciar">${icone('recomecar')}<span class="linha__nome">Recomeçar dados de exemplo</span></button>`
+          ${modoDemo() ? `<button type="button" class="linha" id="zerar">${icone('lixo')}<span class="linha__nome">Zerar tudo e testar com meus dados</span></button>
+          <button type="button" class="linha" id="reiniciar">${icone('recomecar')}<span class="linha__nome">Voltar aos dados de exemplo</span></button>`
             : `<div class="linha">${icone('carteira')}<span class="linha__nome">Assinatura</span><span class="linha__valor">${s.pagoAte ? `paga até ${s.pagoAte.toLocaleDateString('pt-BR')}` : 'aguardando pagamento'}</span></div>`}
           <button type="button" class="linha linha--perigo" id="sair">${icone('sair')}<span class="linha__nome">${modoDemo() ? 'Sair da demonstração' : 'Sair da conta'}</span></button>
         </div></div>
@@ -99,8 +100,17 @@ export default function ajustes(view, { uid, sair }) {
     } catch (err) { toast(err.message || 'Não foi possível ativar os avisos.', 4000); }
   });
 
+  view.querySelector('#zerar')?.addEventListener('click', async () => {
+    const ok = await folha({ titulo: 'Zerar tudo?', sub: 'Apaga as viagens, abastecimentos e dados de exemplo para você testar com os seus. Fica só neste aparelho.', ok: 'Zerar tudo', perigo: true });
+    if (!ok) return;
+    const { zerarDemo } = await import('../data/demo.js');
+    zerarDemo();
+    location.hash = '#/ajustes';
+    location.reload();
+  });
+
   view.querySelector('#reiniciar')?.addEventListener('click', async () => {
-    if (!confirm('Apagar as mudanças e recomeçar os dados de exemplo?')) return;
+    if (!confirm('Apagar as mudanças e voltar aos dados de exemplo?')) return;
     const { reiniciarDemo } = await import('../data/demo.js');
     reiniciarDemo();
     location.hash = '#/inicio';
