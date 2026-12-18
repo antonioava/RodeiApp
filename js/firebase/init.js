@@ -12,6 +12,8 @@ import { firebaseConfig } from './config.js';
 
 export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
+// E-mails do Firebase (como o de redefinir senha) saem em português.
+auth.languageCode = 'pt-BR';
 
 // Cache persistente (IndexedDB): leituras e gravações funcionam offline
 // e o SDK sincroniza com o Firestore quando a internet voltar.
