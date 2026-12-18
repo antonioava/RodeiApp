@@ -1,7 +1,7 @@
 // Service worker do app: cache do "app shell" para abrir sem internet.
 // Os dados offline ficam a cargo do cache persistente do Firestore (ver js/firebase/init.js).
 // Ao mudar arquivos do app, aumente a VERSAO para forçar a atualização no iPhone.
-const VERSAO = 'rodei-v0.4.0';
+const VERSAO = 'rodei-v0.4.3';
 
 const SHELL = [
   './',
@@ -45,7 +45,7 @@ const SHELL = [
   './js/screens/viagens.js',
   './vendor/jspdf.plugin.autotable.min.js',
   './vendor/jspdf.umd.min.js',
-  './vendor/xlsx.full.min.js',
+  './vendor/xlsx-estilo.min.js',
   './assets/icons/icon-192.png',
   './assets/icons/apple-touch-icon.png',
   './assets/icons/favicon-32.png',

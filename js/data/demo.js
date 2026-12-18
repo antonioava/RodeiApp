@@ -100,6 +100,13 @@ const novoId = () => Math.random().toString(36).slice(2, 10);
 
 export const reiniciarDemo = () => localStorage.removeItem(CHAVE);
 
+/** Apaga tudo para a pessoa testar com os próprios dados (continua no modo demonstração). */
+export const zerarDemo = () => gravar({
+  perfil: { ...PERFIL_DEMO, nome: '', carro: { modelo: '', placa: '' }, favoritos: [], enviados: {}, zerado: true,
+    pagoAte: new Date(Date.now() + 20 * 86400000).toISOString() },
+  viagens: [], abastecimentos: [],
+});
+
 // ---- Perfil ----
 export const carregarPerfil = async () => ler().perfil;
 export const salvarAjustes = (_uid, campos) => alterar((d) => Object.assign(d.perfil, campos));

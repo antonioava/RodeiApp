@@ -64,7 +64,7 @@ export default async function relatorio(view, { uid, params }) {
         <div class="so-pc">${botoes()}</div>
         <section class="card">
           <div class="card__cabeca"><h2>Meses anteriores</h2></div>
-          ${anteriores.length ? `<ul class="lista">${anteriores.map((m) => `<li><span class="lista__ic lista__ic--cinza">${icone('relatorio')}</span>
+          ${anteriores.length ? `<ul class="lista lista--meses">${anteriores.map((m) => `<li><span class="lista__ic lista__ic--cinza">${icone('relatorio')}</span>
             <a class="lista__corpo" href="#/relatorio/${m.am}" style="text-decoration:none;color:inherit"><div class="lista__t">${Mes(m.am)}</div>
             <div class="lista__s lista__s--verde">${enviados[m.am] ? `Enviado em ${paraBR(enviados[m.am]).slice(0, 5)}` : `Entrega ${paraBR(dataEntrega(m.am, p.diaEntrega || 5)).slice(0, 5)}`}</div></a>
             <span class="lista__v lista__v--escuro">${reais(m.resumo.total)}</span>
