@@ -8,6 +8,7 @@ export const definirContexto = (ctx) => { contexto = { ...contexto, ...ctx }; };
 export const ir = (nome) => { location.hash = `#/${nome}`; };
 
 export async function renderizar() {
+  if (!contexto.uid) return; // ninguém logado: a tela de login fica como está
   const [nome = 'inicio', ...params] = location.hash.replace(/^#\/?/, '').split('/');
   const tela = rotas.get(nome) ?? rotas.get('inicio');
   const view = document.getElementById('view');

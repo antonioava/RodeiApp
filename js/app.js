@@ -43,6 +43,7 @@ async function entrarNoApp(uid, sair) {
 }
 
 function mostrarLogin(acoes) {
+  router.definirContexto({ uid: null });
   mostrarMenu(false);
   view.replaceChildren();
   login(view, acoes);
@@ -66,9 +67,19 @@ async function iniciar() {
     const auth = await import('./firebase/auth.js');
     usarBackend(await import('./data/firebase-backend.js'));
     const acoes = { entrar: auth.entrar, recuperarSenha: auth.recuperarSenha, abrirDemo };
+    // Sair: desloga e recarrega a página do zero. Sem o recarregamento, a troca de endereço
+    // fazia o roteador desenhar o Início por cima do login, já sem usuária (erro de permissão).
+    let saindo = false;
+    const sairDaConta = async () => {
+      if (saindo) return;
+      saindo = true;
+      try { await auth.sair(); } catch (e) { console.error(e); }
+      history.replaceState(null, '', location.pathname);
+      location.reload();
+    };
     auth.aoMudarUsuario(async (usuario) => {
       if (!usuario) { mostrarLogin(acoes); return; }
-      try { await entrarNoApp(usuario.uid, async () => { await auth.sair(); location.hash = ''; }); }
+      try { await entrarNoApp(usuario.uid, sairDaConta); }
       catch (e) {
         console.error(e);
         mostrarMenu(false);
