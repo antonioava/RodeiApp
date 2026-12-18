@@ -35,14 +35,15 @@ export default function login(view, { entrar, recuperarSenha, abrirDemo }) {
   const msg = view.querySelector('#msg');
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
-    msg.textContent = '';
+    msg.textContent = ''; msg.classList.remove('ok');
     try { await entrar(f.email.value.trim(), f.senha.value); }
     catch (err) { msg.textContent = err?.code === 'auth/network-request-failed' ? 'Sem internet para entrar agora.' : 'E-mail ou senha incorretos.'; }
   });
   view.querySelector('#esqueci').addEventListener('click', async () => {
+    msg.classList.remove('ok');
     if (!f.email.value) { msg.textContent = 'Digite seu e-mail primeiro.'; return; }
-    try { await recuperarSenha(f.email.value.trim()); msg.textContent = `Enviamos um link para ${f.email.value.trim()}.`; }
-    catch { msg.textContent = 'Não foi possível enviar o link agora.'; }
+    try { await recuperarSenha(f.email.value.trim()); msg.classList.add('ok'); msg.textContent = `Se esse e-mail tem conta no Rodei, o link chega em alguns minutos em ${f.email.value.trim()}. Confira também a caixa de spam (remetente noreply@rodei-10222.firebaseapp.com).`; }
+    catch (err) { msg.textContent = err?.code === 'auth/invalid-email' ? 'Esse e-mail não parece válido.' : err?.code === 'auth/too-many-requests' ? 'Muitas tentativas. Espere alguns minutos e tente de novo.' : 'Não foi possível enviar o link agora.'; }
   });
   view.querySelector('#demo').addEventListener('click', abrirDemo);
 }

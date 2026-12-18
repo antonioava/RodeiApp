@@ -11,4 +11,5 @@ export const usuarioAtual = () => auth.currentUser;
 export const aoMudarUsuario = (cb) => onAuthStateChanged(auth, cb);
 export const entrar = (email, senha) => signInWithEmailAndPassword(auth, email, senha);
 export const sair = () => signOut(auth);
-export const recuperarSenha = (email) => sendPasswordResetEmail(auth, email);
+// Depois de criar a senha nova, o link leva de volta ao app.
+export const recuperarSenha = (email) => sendPasswordResetEmail(auth, email, { url: new URL('./', location.href).href });

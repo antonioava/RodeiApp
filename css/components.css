@@ -437,6 +437,7 @@ body.modo-form .toast { bottom: calc(130px + var(--safe-bottom)); }
 .campo input:focus { outline: 0; border-color: var(--verde); }
 .erro { color: var(--erro); font-size: 14px; margin: 10px 0 0; }
 .erro:empty { display: none; }
+.erro.ok { color: var(--verde-acao); line-height: 1.45; }
 .btn-link { display: block; width: 100%; background: none; border: 0; color: var(--verde); font-weight: 600; padding: 14px; }
 .ou { display: flex; align-items: center; gap: 12px; color: var(--texto-fraco); font-size: 13px; margin: 2px 0 14px; }
 .ou::before, .ou::after { content: ''; flex: 1; height: 1px; background: var(--borda); }
