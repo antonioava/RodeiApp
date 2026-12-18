@@ -3,6 +3,13 @@ import { lerNumero, reais, kml as fmtKml } from '../lib/formato.js';
 import { situacaoAssinatura } from '../lib/assinatura.js';
 import { esc, toast, topo, icone, folha } from '../lib/ui.js';
 
+/** "Gestor · WhatsApp" vira "pro seu gestor"; "Carla · E-mail" vira "pra Carla". */
+function destinoAviso(enviarPara = '') {
+  const quem = enviarPara.split('·')[0].trim();
+  if (!quem || /^gestor(a)?$/i.test(quem)) return `pr${/a$/i.test(quem) ? 'a sua' : 'o seu'} ${(quem || 'gestor').toLowerCase()}`;
+  return `pra ${esc(quem)}`;
+}
+
 const LEMBRETES = [
   ['antesEntrega', '3 dias antes da entrega', 'Pra dar tempo de conferir'],
   ['diaEntrega', 'No dia da entrega', 'Às 9h da manhã'],
@@ -25,7 +32,7 @@ export default function ajustes(view, { uid, sair }) {
       <div>
         <div class="notificacao"><img src="assets/icons/icon-192.png" alt="">
           <div class="notificacao__corpo"><header>Rodei <span>agora</span></header>
-            <strong>Seu relatório tá pronto!</strong><p>Entrega dia ${p.diaEntrega || 5}. Toque pra conferir e mandar ${p.enviarPara ? `pra ${esc(p.enviarPara.split('·')[0].trim())}` : 'pro seu gestor'}.</p></div></div>
+            <strong>Seu relatório tá pronto!</strong><p>Entrega dia ${p.diaEntrega || 5}. Toque pra conferir e mandar ${destinoAviso(p.enviarPara)}.</p></div></div>
 
         <div class="secao"><p class="rotulo">Relatório</p><div class="linhas">
           ${linha('tituloRelatorio', 'relatorio', 'Título', esc(p.tituloRelatorio) || vazio)}

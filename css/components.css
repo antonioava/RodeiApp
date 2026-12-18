@@ -139,6 +139,9 @@
 .lista__btn:hover { color: var(--verde); background: var(--superficie-2); }
 .lista__btn .ic { width: 21px; height: 21px; }
 .lista--clicavel > li { cursor: pointer; }
+.lista--meses > li { gap: 10px; }
+.lista--meses .lista__t, .lista--meses .lista__s { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lista--meses .lista__s { font-size: 13px; }
 .vazio { color: var(--texto-suave); text-align: center; padding: 18px 8px; font-size: 15px; }
 .grupo-dia { font-size: 13px; font-weight: 700; color: var(--texto-suave); padding: 16px 0 2px; border-bottom: 1px solid var(--borda); }
 .grupo-dia:first-child { padding-top: 2px; }
